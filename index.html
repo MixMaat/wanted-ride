@@ -93,6 +93,9 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
 #fchart{width:100%;height:150px;border:1px solid var(--teal);background:rgba(0,0,0,.6);display:block}
 .ftp-res{min-height:20px}
 .ftp-foot{margin-top:4px}
+.gearrow{display:flex;gap:8px;align-items:center;pointer-events:auto;margin-bottom:8px}
+.gbtn{margin:0;padding:6px 14px}
+.gbox{font-family:Bungee,system-ui;font-size:16px;color:var(--yellow);text-shadow:0 0 8px var(--yellow);border:1px solid var(--yellow);padding:4px 10px;background:var(--panel)}
 </style>
 </head>
 <body>
@@ -123,6 +126,7 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
     <div class="gaplabel">AFSTAND TOT POLITIE</div>
     <div class="bar"><i id="gap"></i></div>
     <button class="btn" id="pubtn" style="pointer-events:auto;margin:0 0 8px;font-size:11px">⚡ lading 0%</button>
+    <div class="gearrow"><button class="btn gbtn" id="gdn">▼</button><div class="gbox" id="gval">G 6</div><button class="btn gbtn" id="gup">▲</button><div class="gbox" id="gkmh">0 km/u</div></div>
     <div class="sim" id="sim">
       <label>VERMOGEN SIMULEREN: <b id="pwv">0</b> W<input id="pr" type="range" min="0" max="500" step="5" value="0"></label>
       <label>CADANS SIMULEREN: <b id="crv">0</b> rpm<input id="cr" type="range" min="0" max="130" step="1" value="0"></label>
@@ -359,6 +363,9 @@ function ergSend(){
   if(w!==S.ergW&&(S.ergW===undefined||S.t-S.ergT>=1)){S.ergW=w;S.ergT=S.t;setTarget(w)}
 }
 
+function gearRatio(){return 0.9+0.13*(S.gear||6)}
+function gearShift(d){S.gear=Math.max(1,Math.min(12,(S.gear||6)+d))}
+
 /* ---------- Highscores ---------- */
 function loadHS(){try{return JSON.parse(localStorage.getItem('wanted_ride_hs')||'{}')}catch(e){return {}}}
 function saveHS(o){try{localStorage.setItem('wanted_ride_hs',JSON.stringify(o))}catch(e){}}
@@ -404,7 +411,7 @@ function update(dt){
   // Combo: aaneengesloten tijd in de cadanszone
   S.streak=inZone?S.streak+dt:0;
   const mult=1+Math.min(3,Math.floor(S.streak/10));
-  S.dist+=dt*c/100*14;
+  S.dist+=dt*c/100*14*gearRatio()/1.5;
   S.road+=dt*(.4+c/60)*(c>0?1:.2);
   if(!FT.on)S.score+=dt*(3+S.power/15)*mult*(c<70?0:1);
 
@@ -647,6 +654,8 @@ function hud(){
   $('spr').style.width=(S.sprint*100)+'%';
   $('pwv').textContent=Math.round(S.power);
   $('crv').textContent=Math.round(S.cad);
+  $('gval').textContent='G '+(S.gear||6);
+  $('gkmh').textContent=Math.round(S.cad*gearRatio()*.35)+' km/u';
   $('pubtn').textContent=S.pu?(S.pu==='nitro'?'⚡ NITRO (tik)':'💨 RAUCHBOM (tik)'):'⚡ lading '+Math.round((S.puCharge||0)/30*100)+'%';
 
   const ws=thresholds();
@@ -809,6 +818,10 @@ $('pause').onclick=togglePause;
 $('resume').onclick=togglePause;
 $('quit').onclick=()=>{S.paused=false;$('pause').classList.add('hidden');menu()};
 $('pubtn').onclick=usePU;
+S.gear=6;
+$('gup').onclick=()=>gearShift(1);
+$('gdn').onclick=()=>gearShift(-1);
+addEventListener('keydown',e=>{if(e.key==='.')gearShift(1);if(e.key===',')gearShift(-1)});
 addEventListener('keydown',e=>{if(e.key==='p'||e.key==='Escape')togglePause();if(e.key===' '){e.preventDefault();usePU()}});
 setView('menu');
 renderHS($('hs-start'),dur,-1);
