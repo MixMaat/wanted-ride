@@ -9,10 +9,10 @@
 :root{--pink:#ff2e97;--teal:#00f0ff;--orange:#ff8a3d;--purple:#7b2cff;--yellow:#ffe066;--panel:rgba(20,4,40,.8);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#0b0218;color:#fff;font-family:Orbitron,system-ui,sans-serif;overflow:hidden}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;inset:0;pointer-events:none;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(60vw,250px)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(50vw,230px)}
 .wanted{font-family:Bungee,system-ui;font-size:26px;color:var(--orange);text-shadow:0 0 8px var(--orange),0 0 22px var(--pink);letter-spacing:2px}
 .wlabel{font-size:11px;letter-spacing:3px;color:#ffb3e0;margin-top:4px;text-shadow:0 0 6px var(--pink)}
 .stat{background:var(--panel);border:1px solid var(--teal);box-shadow:0 0 12px rgba(0,240,255,.5);padding:4px 8px;transform:skewX(-10deg);white-space:nowrap}
@@ -40,6 +40,13 @@ input[type=number]{background:#000;color:var(--yellow);border:1px solid var(--ye
 .bg-start{--gc:rgba(0,240,255,.55);background:radial-gradient(circle at 50% 62%,#ffe066 0,#ff8a3d 14%,transparent 15%),linear-gradient(#0d0020 0%,#4a0a5c 40%,#ff2e97 62%,#ff8a3d 66%,#07000f 66%)}
 .bg-ftp{--gc:rgba(123,44,255,.75);background:radial-gradient(circle at 50% 62%,#00f0ff 0,#7b2cff 14%,transparent 15%),linear-gradient(#001a1f 0%,#052a4a 40%,#00b8c8 62%,#7b2cff 66%,#07000f 66%)}
 @keyframes gridmv{to{background-position:0 0,0 26px}}
+.lcol{width:46%;min-width:0;flex:none}
+.story{display:flex;flex-direction:column;gap:5px;margin-top:8px;width:100%;pointer-events:none}
+.ln{padding:6px 10px;border-left:3px solid;background:rgba(10,0,20,.88);font-size:12px;line-height:1.45;animation:lnIn .35s ease-out}
+.ln.s{color:#fff;border-color:#ffe066;font-family:Orbitron,system-ui,sans-serif}
+.ln.m{color:#7CFF6B;border-color:#7CFF6B;font-weight:800;font-family:Orbitron,system-ui,sans-serif}
+.ln.p{color:#ffb020;border-color:#ff8a3d;font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+@keyframes lnIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .hidden{display:none!important}
 h1{margin:0;font-family:Bungee,system-ui;font-size:clamp(44px,11vw,96px);line-height:.95;font-style:italic;background:linear-gradient(#fff 0%,#ffd1ec 35%,var(--pink) 60%,var(--purple) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px var(--pink)) drop-shadow(0 0 24px var(--purple))}
 h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-style:italic;color:var(--teal);text-shadow:0 0 6px #fff,0 0 18px var(--teal),0 0 40px var(--teal)}
@@ -71,6 +78,21 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
 #ftp .rules{margin:0;font-size:12px}
 #fchart{width:min(92vw,520px);height:180px;border:1px solid var(--teal);background:rgba(0,0,0,.6);box-shadow:0 0 12px rgba(0,240,255,.4);display:block}
 .live{font-size:12px;letter-spacing:2px;color:var(--teal);text-shadow:0 0 6px var(--teal);margin-bottom:6px}
+.ftp-wrap{width:100%;max-width:760px;min-width:0;display:flex;flex-direction:column;gap:12px}
+#ftp{overflow-x:hidden}
+.ftp-wrap>*,.ftp-grid>*{min-width:0}
+.ftp-head{text-align:center;background:rgba(10,0,25,.92);border:1px solid var(--pink);box-shadow:0 0 14px rgba(255,46,151,.35);padding:10px 12px}
+.ftp-sub{font-size:12px;letter-spacing:1px;color:#ffd6ee;margin-top:6px;line-height:1.5}
+.ftp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:480px){.ftp-grid{grid-template-columns:1fr}}
+.card{background:rgba(10,0,25,.9);border:1px solid var(--teal);box-shadow:0 0 14px rgba(0,240,255,.35);padding:10px 12px;text-align:left}
+.card.wide{grid-column:1/-1}
+.ftp-big{font-family:Bungee,system-ui;font-size:clamp(34px,8vw,54px);color:var(--yellow);text-shadow:0 0 8px var(--yellow);line-height:1.1}
+.kv{display:flex;justify-content:space-between;gap:6px;font-size:11px;letter-spacing:1px;color:#ffd6ee;margin-top:6px}
+.kv b{color:var(--teal);text-shadow:0 0 6px var(--teal)}
+#fchart{width:100%;height:150px;border:1px solid var(--teal);background:rgba(0,0,0,.6);display:block}
+.ftp-res{min-height:20px}
+.ftp-foot{margin-top:4px}
 </style>
 </head>
 <body>
@@ -78,11 +100,12 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
 
 <div class="hud" id="hud">
   <div class="top">
-    <div>
+    <div class="lcol">
       <div class="wanted" id="stars">☆☆☆☆☆</div>
       <div class="wlabel" id="wlabel">ROND RIJDEN</div>
       <button class="mute" id="mute" title="Geluid aan/uit">🔊</button>
       <button class="mute" id="pause" title="Pauze">⏸</button>
+      <div class="story" id="story"></div>
     </div>
     <div>
       <div class="stat sc"><span>SCORE</span><b id="score">0</b></div>
@@ -110,7 +133,7 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
   <h1>WANTED<br>RIDE</h1>
   <div class="sub">ZWIFT · KICKR · POLITIE</div>
   <p class="rules">
-    Hoe <b>harder je trapt</b> (in % van je FTP), hoe meer sterren en politie er achter je aan komt: eerst een fiets, dan auto's, een helikopter en uiteindelijk een tank.<br><br>
+    Het vermogen loopt steeds op, en elke twee stappen komt er een ster bij. Met <b>ERG aan</b> zet de trainer het doelvermogen. Met <b>ERG uit</b> haal jij het doel zelf: lukt dat niet, dan krijg je een aftelling en een kans om bij te trappen.<br><br>
     Houd je <b>cadans tussen 85 en 105 rpm</b> om ze af te schudden. Zakt die onder de <b>70 rpm</b>, dan komen ze dichterbij. Trap je <b>110+ rpm</b> voor een tijd, dan ontploft je sprint en valt er een ster weg.
   </p>
   <div class="lbl">JOUW FTP (WATT)</div>
@@ -130,6 +153,7 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
   <div class="row">
     <button class="btn p" id="go">▶ Start</button>
     <button class="btn" id="btconn">⚡ Trainer (Bluetooth)</button>
+    <button class="btn" id="ergbtn">ERG: AAN (aanbevolen)</button>
   </div>
   <div id="bt"></div>
 </div>
@@ -147,26 +171,42 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
 </div>
 
 <div class="screen hidden" id="ftp"><div class="scene bg-ftp"></div>
-  <h2>FTP TEST</h2>
-  <p class="rules" style="margin-top:14px">
-    Warm 10 min rustig in, rij daarna gelijkmatig en zo hard mogelijk. <b>FTP = 95% van je gemiddelde.</b>
-  </p>
-  <div class="lbl">DUUR</div>
-  <div class="row" id="ftpdurs">
-    <button class="btn fdbtn sel" data-d="1200">20 min (echt)</button>
-    <button class="btn fdbtn" data-d="60">1 min (demo)</button>
-  </div>
-  <div class="timer" id="ftime">20:00</div>
-  <div class="ftpbox"><i id="fprog"></i></div>
-  <div class="es" id="favg">Gemiddeld: 0 W</div>
-  <div class="lbl">VERMOGEN-VERLOOP · STERDREMPELS</div>
-  <canvas id="fchart"></canvas>
-  <div class="live" id="flive"></div>
-  <div id="ftpres"></div>
-  <div class="row">
-    <button class="btn p" id="fstart">▶ Start test</button>
-    <button class="btn" id="fstop">■ Stop</button>
-    <button class="btn" id="fback">← Terug</button>
+  <div class="ftp-wrap">
+    <div class="ftp-head">
+      <h2>FTP TEST</h2>
+      <div class="ftp-sub">Warm 10 min rustig in · daarna 20 min zo gelijkmatig en hard mogelijk · FTP = 95% van je gemiddelde</div>
+    </div>
+    <div class="ftp-grid">
+      <div class="card">
+        <div class="lbl">DUUR</div>
+        <div class="row" id="ftpdurs">
+          <button class="btn fdbtn sel" data-d="1200">20 min (echt)</button>
+          
+        </div>
+        <div class="timer" id="ftime" style="font-size:clamp(40px,9vw,64px);margin:4px 0">20:00</div>
+        <div class="ftpbox" style="margin:4px 0 0"><i id="fprog"></i></div>
+        <div class="kv"><span>VERSTREKEN</span><b id="felapsed">0:00</b></div>
+      </div>
+      <div class="card">
+        <div class="lbl">NU</div>
+        <div class="ftp-big" id="fnow">0 W</div>
+        <div class="kv"><span>CADANS</span><b id="fcad">0 rpm</b></div>
+        <div class="kv"><span>% FTP</span><b id="fpct">0%</b></div>
+        <div class="kv"><span>GEMIDDELD</span><b id="favg">0 W</b></div>
+      </div>
+      <div class="card wide">
+        <div class="lbl">VERMOGEN-VERLOOP · STERDREMPELS</div>
+        <canvas id="fchart"></canvas>
+      </div>
+    </div>
+    <div id="flive" hidden></div>
+    <div id="ftpres" class="ftp-res"></div>
+    <div class="row ftp-foot">
+      <button class="btn p" id="fstart">▶ Start test</button>
+      <button class="btn" id="framp">⛰ Ramp-test</button>
+      <button class="btn" id="fstop">■ Stop</button>
+      <button class="btn" id="fback">← Terug</button>
+    </div>
   </div>
 </div>
 
@@ -229,7 +269,10 @@ const SFX={
 };
 function audioFrame(c){
   if(!AC)return;const now=AC.currentTime;
-  M.gain.setTargetAtTime(muted?0:.4,now,.05);
+  M.gain.setTargetAtTime(muted||S.paused?0:.4,now,.05);
+  const pf=Math.min(1,S.power/FTP/1.2),cf=Math.min(1,S.cad/100);
+  MI=FT.on?.5*cf+.5*pf:((S.running&&S.phase==='chase')?.4*closeness()+.3*pf+.3*cf:0);
+  mb().gain.setTargetAtTime(S.phase==='warm'?.6:1,now,.5);
   const on=S.running;
   ENG.frequency.setTargetAtTime(45+S.power*.35,now,.1);
   ENGG.gain.setTargetAtTime(on?.03+Math.min(.07,S.power/5000):0,now,.1);
@@ -237,6 +280,84 @@ function audioFrame(c){
   SIRG.gain.setTargetAtTime(on?c*c*.09:0,now,.1);
 }
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊'};
+
+/* ---------- Verhaal, scanner en motivatie ---------- */
+const EVENTS=[
+{t:0,k:'s',x:'Je hebt net in Vice City een supermarkt overvallen.'},
+{t:4,k:'s',x:'Met een tas vol geld spring je op je fiets.'},
+{t:9,k:'p',x:'Centraal: melding overval supermarkt. Signalement bekend.'},
+{t:14,k:'p',x:'“Verdachte is op een wielrenfiets gesprongen en vertrokken in oostelijke richting.”'},
+{t:19,k:'p',x:'“Akkoord, unit 912 vertrekt naar de locatie.”'},
+{t:24,k:'m',x:'Trap rustig en vind je ritme. Je hebt tijd.'},
+{t:30,k:'s',x:'In de verte hoor je sirenes. Ze zijn nog ver weg.'},
+{t:38,k:'m',x:'Zoek je zone: 85 tot 105 rpm houdt je strak op koers.'},
+{t:52,k:'m',x:'Bijna klaar met opwarmen. Hier komt het echt.'}
+];
+let EVQ=[];
+function addLine(k,text){
+  const box=$('story');if(!box)return;
+  const d=document.createElement('div');
+  d.className='ln '+k;
+  d.textContent=(k==='p'?'📻 ':'')+text;
+  box.appendChild(d);
+  while(box.children.length>3)box.removeChild(box.firstChild);
+}
+function chatter(){
+  const c=closeness(),pool=[];
+  if(c>.6)pool.push(['p','Eenheid 912: ik ben op 20 meter! Ik zie hem!']);
+  if(S.stars>=4)pool.push(['p','Helikopter in de lucht. Zoeklicht staat aan.']);
+  if(S.cad>=85)pool.push(['m','Strak ritme. Blijf zo!']);
+  if(S.cad<70)pool.push(['m','Je zakt weg! Omhoog die cadans!'],['p','Hij vertraagt... we zijn bijna bij hem.']);
+  if(S.power>FTP*.9)pool.push(['m','Wat een vermogen! Ze verliezen terrein.']);
+  pool.push(['p','Centraal: blijf de route volgen, oostelijke richting.'],['m','Adem diep in. Jij bent sneller dan zij.']);
+  const [k,x]=pool[Math.floor(Math.random()*pool.length)];addLine(k,x);
+}
+function warmUpdate(dt){
+  S.t+=dt;S.warmT+=dt;
+  S.dist+=dt*S.cad/100*4;
+  S.road+=dt*(.4+S.cad/60)*(S.cad>0?1:.2);
+  while(EVQ.length&&EVQ[0].t<=S.warmT){const e=EVQ.shift();addLine(e.k,e.x)}
+  if(S.warmT>=60){
+    S.phase='chase';S.stapT=15;S.chatT=18;S.stap=1;S.stars=1;S.ergW=undefined;if(ergOn()){ctrlWrite([0x07]);ergSend()}
+    addLine('p','Verdachte in beeld. Hij zit nog steeds op een wielrenfiets. Ik zet de achtervolging in!');
+    S.msgTxt='🚨 ACHTERVOLGING!';S.msgT=3;
+  }
+}
+
+/* ---------- Muziek: procedureel house/EDM, tempo en intensiteit volgen het spel ---------- */
+let MI=0,MB=null,MTimer=null,MNext=0,MStep=0;
+const CH=[[220,261.6,329.6],[174.6,220,261.6],[130.8,164.8,196],[196,246.9,293.7]];
+const ROOT=[55,43.65,32.7,49];
+function mb(){if(!MB){MB=AC.createGain();MB.gain.value=1;MB.connect(M)}return MB}
+function bpmNow(){return 110+22*MI}
+function musicStart(){if(!AC||MTimer)return;MNext=AC.currentTime+.1;MStep=0;MTimer=setInterval(musicTick,25)}
+function musicStop(){clearInterval(MTimer);MTimer=null}
+function musicTick(){while(MNext<AC.currentTime+.12){schedStep(MStep,MNext);MNext+=60/bpmNow()/4;MStep++}}
+function schedStep(n,t){
+  const bar=Math.floor(n/16)%4,ch=CH[bar],I=MI;
+  if(n%4===0)kick(t);
+  if(n%4===2)hat(t,.07);
+  if(I>.5&&n%2===1)hat(t,.04);
+  if(n%2===0)bass(t,ROOT[bar]*(((n/2)%4===3)?2:1),.12+.1*I);
+  if(n%8===4&&I>.35)clap(t);
+  if(n%16===0)pad(t,ch,60/bpmNow()*4);
+  if(I>.35&&n%2===0)lead(t,ch[(n/2)%3]*2,.05+.05*I);
+}
+function kick(t){const o=AC.createOscillator(),gn=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);gn.gain.setValueAtTime(.9,t);gn.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(gn);gn.connect(mb());o.start(t);o.stop(t+.31)}
+function hat(t,v){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),gn=AC.createGain();s.buffer=NZ;f.type='highpass';f.frequency.value=7000;gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f);f.connect(gn);gn.connect(mb());s.start(t,Math.random()*.3);s.stop(t+.06)}
+function clap(t){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),gn=AC.createGain();s.buffer=NZ;f.type='bandpass';f.frequency.value=1500;gn.gain.setValueAtTime(.25,t);gn.gain.exponentialRampToValueAtTime(.001,t+.15);s.connect(f);f.connect(gn);gn.connect(mb());s.start(t,Math.random()*.3);s.stop(t+.16)}
+function bass(t,f,v){const o=AC.createOscillator(),lp=AC.createBiquadFilter(),gn=AC.createGain();o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=250+900*MI+Math.min(1.5,S.power/FTP)*300;gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(lp);lp.connect(gn);gn.connect(mb());o.start(t);o.stop(t+.2)}
+function pad(t,ch,dur){ch.forEach(f=>{const o=AC.createOscillator(),gn=AC.createGain();o.type='triangle';o.frequency.value=f;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.035,t+.2);gn.gain.linearRampToValueAtTime(0,t+dur);o.connect(gn);gn.connect(mb());o.start(t);o.stop(t+dur+.05)})}
+function lead(t,f,v){const o=AC.createOscillator(),gn=AC.createGain();o.type='square';o.frequency.value=f;gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(gn);gn.connect(mb());o.start(t);o.stop(t+.13)}
+
+function ergOn(){return ERGPREF&&!!ctrl&&S.phase==='chase'&&S.running&&!FT.on}
+function doelOn(){return S.phase==='chase'&&S.running&&!FT.on&&!ergOn()}
+function ergTarget(){return Math.round(FTP*(0.4+0.06*S.stap)*(S.nitroT>0?.8:1)*hillK())}
+function ergSend(){
+  if(!ergOn())return;
+  const w=ergTarget();
+  if(w!==S.ergW&&(S.ergW===undefined||S.t-S.ergT>=1)){S.ergW=w;S.ergT=S.t;setTarget(w)}
+}
 
 /* ---------- Highscores ---------- */
 function loadHS(){try{return JSON.parse(localStorage.getItem('wanted_ride_hs')||'{}')}catch(e){return {}}}
@@ -253,17 +374,18 @@ function renderHS(el,k,rank){
 }
 
 /* ---------- Spelmechanica ---------- */
-function hillK(){return 1+0.1*Math.sin(S.dist/80)}
-function thresholds(){const k=(S.reliefT>0?.85:1)*(S.nitroT>0?.8:1)*hillK();return TH.map(p=>p*k/100*FTP)}
+function hillK(){return 1+0.15*Math.sin(S.dist/160)}
+function thresholds(){const k=(S.reliefT>0?.85:1)*(S.nitroT>0?.8:1)*hillK()*(1+(S.demand||0));return TH.map(p=>p*k/100*FTP)}
 
 function update(dt){
+  if(S.phase==='warm'){warmUpdate(dt);return}
   S.t+=dt;
   const c=S.cad,inZone=c>=85&&c<=105;
 
   // Sterren in stappen: pas na 1,2 s boven de drempel omhoog, na 3 s eronder omlaag
   const ws=thresholds();
-  const tgt=ws.filter(x=>S.power>=x).length;
-  if(tgt>S.stars){S.stepT+=dt;S.decT=0;if(S.stepT>=1.2){S.stars++;S.stepT=0;SFX.tier();S.tierMsgT=2.5}}
+  const tgt=S.stars;
+  S.tgt=tgt;if(tgt>S.stars){S.stepT+=dt;S.decT=0;if(S.stepT>=4){S.stars++;S.stepT=0;SFX.tier();S.tierMsgT=2.5;addLine('p','Extra eenheid onderweg! Nu '+S.stars+' ster(ren) op de achtervolging.')}}
   else if(tgt<S.stars){S.decT+=dt;S.stepT=0;if(S.decT>=3){S.stars--;S.decT=0}}
   else{S.stepT=0;S.decT=0}
 
@@ -311,6 +433,12 @@ function update(dt){
     S.blockCd-=dt;
     if(S.blockCd<=0){S.block={phase:'approach',b:60,t:0,pass:0};S.blockCd=25+Math.random()*10;S.msgTxt='🚧 WEGVERSPERRING! Trap 100+ rpm';S.msgT=3}
   }
+  S.stapT-=dt;
+  if(S.stapT<=0){S.stap=Math.min(10,S.stap+1);if(S.stap%2===1&&S.stars<5)S.stars++;S.stapT=50;addLine('p','Verdachte versnelt! Hij trapt harder: het vermogen moet omhoog.');S.msgTxt='⬆ NIEUWE VERMOGENSTAP';S.msgT=3}
+  if(ergOn())ergSend();
+  if(doelOn()&&doelCheck(S.doel,ergTarget(),dt)){S.gap-=20;addLine('p','Verdachte gaat je te snel af! Haal het doel: trap harder!');S.msgTxt='⚠ DOEL GEMIST: afstand verloren';S.msgT=3}
+  S.chatT-=dt;
+  if(S.chatT<=0){S.chatT=18+Math.random()*10;chatter()}
   if(S.reliefT>0)S.reliefT-=dt;
   if(S.boomT>0)S.boomT-=dt;
   if(S.tierMsgT>0)S.tierMsgT-=dt;
@@ -335,13 +463,14 @@ function explode(){
   S.sprint=0;
   if(S.stars>0)S.stars--;
   S.reliefT=20;S.boomT=1;
-  SFX.boom();
+  SFX.boom();addLine('m','BOEM! Ster eraf. Adem in en ga door!');
   S.msgTxt='💥 SPRINT-EXPLOSIE! −1 STER';S.msgT=3;
 }
 
 function finish(busted){
   S.running=false;
-  if(busted)SFX.bust();else SFX.escape();
+  if(busted){SFX.bust();addLine('p','Verdachte gepakt. Einde achtervolging. Unit 912 neemt het over.')}else{SFX.escape();addLine('p','Verdachte is ontsnapt... ik herhaal, ontsnapt!')}
+  musicStop();ctrlWrite([0x08,0x01]);
   const rank=addHS();
   $('endTitle').textContent=busted?'BUSTED':'ONTSNAPT!';
   $('endTitle').className='big '+(busted?'bust':'ok');
@@ -354,11 +483,11 @@ function finish(busted){
 
 function start(){
   initAudio();
-  Object.assign(S,{gap:70,stars:0,stepT:0,decT:0,dist:0,score:0,running:true,timeLeft:dur,sprint:0,reliefT:0,boomT:0,tierMsgT:0,msgT:0,streak:0,prevZone:false,slowCd:0,nitroT:0,block:null,blockCd:20,puCharge:0,pu:null,paused:false});
-  $('pause').classList.add('hidden');setView('game');
+  Object.assign(S,{gap:70,stars:0,stepT:0,decT:0,dist:0,score:0,running:true,timeLeft:dur,sprint:0,reliefT:0,boomT:0,tierMsgT:0,msgT:0,streak:0,prevZone:false,slowCd:0,nitroT:0,block:null,blockCd:20,puCharge:0,pu:null,paused:false,phase:'warm',warmT:0,stapT:50,demand:0,tgt:0,chatT:20,doel:{under:0,cd:0}});
+  $('pause').classList.add('hidden');setView('game');$('story').innerHTML='';EVQ=EVENTS.map(e=>({...e}));musicStart();
 }
 function menu(){
-  S.running=false;FT.on=false;
+  S.running=false;FT.on=false;musicStop();ctrlWrite([0x08,0x01]);$('story').innerHTML='';
   setView('menu');
   renderHS($('hs-start'),dur,-1);
 }
@@ -373,22 +502,27 @@ function updateFTPUI(){
   const left=ftDur-FT.t;
   $('ftime').textContent=fmt(FT.on?left:ftDur);
   $('fprog').style.width=(FT.on?FT.t/ftDur*100:0)+'%';
-  $('favg').textContent='Gemiddeld: '+(FT.n?Math.round(FT.sum/FT.n):0)+' W';
+  $('favg').textContent=(FT.n?Math.round(FT.sum/FT.n):0)+' W';
+  $('fnow').textContent=Math.round(S.power)+' W';
+  $('fcad').textContent=Math.round(S.cad)+' rpm';
+  $('fpct').textContent=Math.round(S.power/FTP*100)+'%';
+  $('felapsed').textContent=fmt(FT.t);
   $('flive').textContent='Nu: '+Math.round(S.power)+' W · '+Math.round(S.cad)+' rpm · '+Math.round(S.power/FTP*100)+'% FTP';
 }
 function ftpStart(){
-  initAudio();S.running=false;
+  initAudio();S.running=false;musicStart();
+  if(RAMP){RT={w:100,next:60,lowT:0,last:0,under:0,cd:0};ctrlWrite([0x07]);setTarget(100)}
   Object.assign(FT,{on:true,t:0,sum:0,n:0,pts:[],ns:0});
   $('ftpres').textContent='';
   $('fstart').classList.add('hidden');$('fstop').classList.remove('hidden');
 }
 function ftpEnd(save){
-  FT.on=false;
+  const isRamp=RAMP;RAMP=false;FT.on=false;musicStop();if(isRamp)ctrlWrite([0x08,0x01]);
   $('fstart').classList.remove('hidden');$('fstop').classList.add('hidden');
-  if(save&&FT.n>0){
-    const v=Math.round(FT.sum/FT.n*.95);
-    saveFTP(v);FTP=v;$('ftpin').value=v;SFX.escape();
-    $('ftpres').textContent='✓ JOUW FTP: '+v+' W · opgeslagen';
+  if(save&&FT.n>0&&(!isRamp||RT.last>0)){
+    const v=isRamp?Math.round(RT.last*.75):Math.round(FT.sum/FT.n*.95);
+    SFX.escape();
+    $('ftpres').textContent='Gemeten FTP: '+v+' W · vul dit zelf in op het startscherm';
   }else{
     $('ftpres').textContent='Test afgebroken, FTP niet gewijzigd';
   }
@@ -399,7 +533,8 @@ document.querySelectorAll('.fdbtn').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.fdbtn').forEach(x=>x.classList.toggle('sel',x===b));
   FT.t=0;FT.sum=0;FT.n=0;updateFTPUI();
 });
-$('fstart').onclick=ftpStart;
+$('fstart').onclick=()=>{RAMP=false;ftpStart()};
+$('framp').onclick=()=>{RAMP=true;ftpStart()};
 $('fstop').onclick=()=>ftpEnd(false);
 $('fback').onclick=menu;
 $('ftpbtn').onclick=ftpShow;
@@ -468,10 +603,10 @@ function draw(){
       emo(v.e,x,gy,70*s,'#2a7bff');
       if(Math.floor(t*6)%2)emo('🚨',x,gy-60*s,30*s,'#ff2222');
     }else if(v.k==='heli'){
-      const y=h*.3,hx=px;
+      const y=h*.3,hx=w*.5;
       const bg=g.createLinearGradient(0,y,0,gy);
       bg.addColorStop(0,'rgba(255,240,180,.38)');bg.addColorStop(1,'rgba(255,240,180,0)');
-      g.fillStyle=bg;g.beginPath();g.moveTo(hx+6*s,y+18*s);g.lineTo(hx+70*s,gy);g.lineTo(hx-70*s,gy);g.closePath();g.fill();
+      g.fillStyle=bg;g.beginPath();g.moveTo(hx-6*s,y+18*s);g.lineTo(px+30*s,gy-40*s);g.lineTo(px-30*s,gy-40*s);g.closePath();g.fill();
       emo(v.e,hx,y,80*s,'#ff8a3d');
     }else emo(v.e,x,gy,80*s,'#ff8a3d');
   }
@@ -498,7 +633,7 @@ function draw(){
 /* ---------- HUD ---------- */
 function setMsg(t,c){const m=$('msg');m.textContent=t;m.style.color=c;m.style.textShadow=`0 0 12px ${c}`}
 function hud(){
-  $('pw').textContent=Math.round(S.power);
+  $('pw').textContent=S.phase==='chase'&&S.running?Math.round(S.power)+' / '+ergTarget():Math.round(S.power);
   $('pct').textContent=Math.round(S.power/FTP*100);
   $('ftpv').textContent='('+FTP+' W)';
   $('cd').textContent=Math.round(S.cad);
@@ -517,14 +652,19 @@ function hud(){
   const ws=thresholds();
   const mult=1+Math.min(3,Math.floor(S.streak/10));
   if(S.running){
-    const next=n<5?Math.ceil(ws[n]):null;
-    $('sub').textContent=(next?`VOLGENDE STER ≥ ${next} W · `:'MAXIMUM STERREN · ')+(mult>1?`COMBO ×${mult}`:'')+(S.reliefT>0?` · RUST ${Math.ceil(S.reliefT)}s`:'')+(S.nitroT>0?` · NITRO ${Math.ceil(S.nitroT)}s`:'')+(Math.sin(S.dist/80)>0?' · ⛰ KLIM':' · ⬇ DAAL');
+    const next=null;
+    $('sub').textContent=(S.phase==='chase'?'DOEL: '+ergTarget()+' W · ':'')+(next?`VOLGENDE STER ≥ ${next} W · `:'STER '+n+'/5 · ')+(mult>1?`COMBO ×${mult}`:'')+(S.reliefT>0?` · RUST ${Math.ceil(S.reliefT)}s`:'')+(S.nitroT>0?` · NITRO ${Math.ceil(S.nitroT)}s`:'')+(Math.sin(S.dist/80)>0?' · ⛰ KLIM':' · ⬇ DAAL');
   }else $('sub').textContent='';
 
   if(S.tierMsgT>0){setMsg('🚨 NIEUWE EENHEID!','#ff2222');return}
   if(S.msgT>0){setMsg(S.msgTxt,'#ffe066');return}
+  if(S.running&&S.phase==='warm'&&S.warmT>=46&&S.warmT<60){setMsg('🎯 DOEL: 85–105 RPM','#7CFF6B');return}
+  if(S.running&&S.phase==='chase'&&S.stapT<=10&&S.stapT>0){setMsg('⬆ VERMOGEN OMHOOG OVER '+Math.ceil(S.stapT)+' s'+(ergOn()&&(S.stap+1)%2===1&&S.stars<5?' · +1 STER':''),'#ff8a3d');return}
+  if(S.running&&S.phase==='chase'&&S.doel&&S.doel.cd>0){setMsg('⚠ HAAL HET DOEL: '+ergTarget()+' W · '+Math.ceil(S.doel.cd)+' s','#ff2222');return}
+  if(S.running&&S.phase==='chase'&&S.stepT>0&&S.tgt>S.stars){setMsg('⭐ EXTRA STER OVER '+Math.ceil(4-S.stepT)+' s · HOU VERMOGEN','#ffe066');return}
   if(S.running){
-    if(S.cad<70)setMsg('TE TRAAG! ZE HALEN JE IN','#ff2e97');
+    if(S.phase==='warm')setMsg(S.cad>=85?'WARMING-UP · GOED TEMPO':'WARMING-UP · RUSTIG OPBOUWEN','#7CFF6B');
+    else if(S.cad<70)setMsg('TE TRAAG! ZE HALEN JE IN','#ff2e97');
     else if(S.cad<=105)setMsg(S.cad>=85?'PERFECTE CADANS':'','#00f0ff');
     else setMsg('TOP! ZE VERLIEZEN JE','#ffe066');
   }else setMsg('','#fff');
@@ -578,6 +718,7 @@ function frame(now){
   if(FT.on){
     FT.t+=dt;FT.sum+=S.power*dt;FT.n+=dt;
     FT.ns-=dt;if(FT.ns<=0){FT.pts.push([FT.t,S.power]);FT.ns=.5}
+    if(RAMP)rampTick(dt);
     updateFTPUI();
     if(FT.t>=ftDur)ftpEnd(true);
   }
@@ -589,6 +730,27 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* ---------- ERG-besturing (FTMS control point 0x2AD9) ---------- */
+let ERGPREF=true,ctrl=null,ctrlQ=Promise.resolve(),RAMP=false,RT={w:100,next:60,lowT:0,last:0};
+function doelCheck(st,target,dt){
+  if(S.power<target*.92)st.under+=dt;else{st.under=0;st.cd=0;return false}
+  if(st.under>=3){if(!st.cd)st.cd=8;st.cd-=dt;if(st.cd<=0){st.under=0;st.cd=0;return true}}
+  return false;
+}
+function ctrlWrite(b){
+  if(!ctrl)return Promise.resolve();
+  ctrlQ=ctrlQ.then(()=>ctrl.writeValueWithResponse(new Uint8Array(b))).catch(e=>console.warn('FTMS',e));
+  return ctrlQ;
+}
+function setTarget(w){const v=Math.max(0,Math.min(2000,Math.round(w)));ctrlWrite([0x05,v&255,(v>>8)&255])}
+function rampTick(dt){
+  if(FT.t>=RT.next){RT.last=RT.w;RT.w+=20;RT.next+=60;setTarget(RT.w)}
+  RT.lowT=(FT.t>60&&S.cad<60)?RT.lowT+dt:0;
+  if(RT.lowT>=5){ftpEnd(true);return}
+  if(!ctrl&&doelCheck(RT,RT.w,dt)){ftpEnd(true);return}
+  $('ftpres').textContent=(!ctrl&&RT.cd>0)?'⚠ HAAL '+RT.w+' W · '+Math.ceil(RT.cd)+' s':'Doel: '+RT.w+' W';
+}
 
 /* ---------- Bluetooth (FTMS Indoor Bike Data) ---------- */
 function parseBike(dv){
@@ -613,6 +775,7 @@ async function connectBLE(){
     const ch=await srv.getCharacteristic(0x2AD2);
     ch.addEventListener('characteristicvaluechanged',e=>parseBike(e.target.value));
     await ch.startNotifications();
+    try{const cp=await srv.getCharacteristic(0x2AD9);await cp.startNotifications();ctrl=cp;await ctrlWrite([0x00])}catch(e){ctrl=null;console.warn(e)}
     S.live=true;$('sim').classList.add('hidden');
     $('bt').textContent='✓ Verbonden met '+(d.name||'trainer')+' · trap maar!';
   }catch(e){$('bt').textContent='Verbinden mislukt: '+e.message}
@@ -641,6 +804,7 @@ $('go').onclick=start;
 $('again').onclick=start;
 $('menu').onclick=menu;
 $('btconn').onclick=connectBLE;
+$('ergbtn').onclick=()=>{ERGPREF=!ERGPREF;$('ergbtn').textContent=ERGPREF?'ERG: AAN (aanbevolen)':'ERG: UIT (doel-modus)'};
 $('pause').onclick=togglePause;
 $('resume').onclick=togglePause;
 $('quit').onclick=()=>{S.paused=false;$('pause').classList.add('hidden');menu()};
