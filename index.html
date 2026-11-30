@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WANTED RIDE – Demo v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Orbitron:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff2e97;--teal:#00f0ff;--orange:#ff8a3d;--purple:#7b2cff;--yellow:#ffe066;--panel:rgba(20,4,40,.8);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0218;color:#fff;font-family:Orbitron,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;inset:0;pointer-events:none;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(60vw,250px)}
+.wanted{font-family:Bungee,system-ui;font-size:26px;color:var(--orange);text-shadow:0 0 8px var(--orange),0 0 22px var(--pink);letter-spacing:2px}
+.wlabel{font-size:11px;letter-spacing:3px;color:#ffb3e0;margin-top:4px;text-shadow:0 0 6px var(--pink)}
+.stat{background:var(--panel);border:1px solid var(--teal);box-shadow:0 0 12px rgba(0,240,255,.5);padding:4px 8px;transform:skewX(-10deg);white-space:nowrap}
+.stat b{display:block;font-size:16px;color:var(--teal);text-shadow:0 0 8px var(--teal)}
+.stat.sc b{color:var(--yellow);text-shadow:0 0 8px var(--yellow)}
+.stat span{font-size:8px;letter-spacing:1.5px;color:#ffb3e0}
+.msg{text-align:center;font-family:Bungee,system-ui;font-size:clamp(15px,4.2vw,26px);letter-spacing:1px;margin-top:10px;min-height:1.3em}
+.sub2{text-align:center;font-size:10px;letter-spacing:2px;color:#ffd6ee;text-shadow:0 0 6px var(--pink);margin-top:6px}
+.bottom{margin-top:auto;pointer-events:none}
+.gaplabel{font-size:10px;letter-spacing:3px;color:var(--orange);text-shadow:0 0 6px var(--orange);margin-bottom:4px}
+.bar{height:14px;border:1px solid var(--orange);background:#000;transform:skewX(-12deg);box-shadow:0 0 10px rgba(255,138,61,.5);margin-bottom:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--orange));box-shadow:0 0 12px var(--orange);transition:width .1s}
+.bar.sp{border-color:var(--teal);box-shadow:0 0 10px rgba(0,240,255,.5)}
+.bar.sp i{background:linear-gradient(90deg,var(--purple),var(--teal));box-shadow:0 0 12px var(--teal)}
+.sim{pointer-events:auto;background:var(--panel);border:1px solid var(--pink);box-shadow:0 0 12px rgba(255,46,151,.4);padding:10px 14px;font-size:11px;letter-spacing:1px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.sim label{flex:1;min-width:180px;color:#ffb3e0}
+.sim b{color:var(--yellow);text-shadow:0 0 6px var(--yellow)}
+input[type=range]{width:100%;accent-color:#ff2e97}
+input[type=number]{background:#000;color:var(--yellow);border:1px solid var(--yellow);font-family:Orbitron;font-size:16px;padding:6px;width:110px;text-align:center}
+.mute{pointer-events:auto;align-self:flex-start;margin-top:8px;background:var(--panel);color:var(--teal);border:1px solid var(--teal);font-size:16px;padding:2px 8px;cursor:pointer}
+.screen{position:fixed;inset:0;z-index:10;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,0,20,.66);text-align:center;padding:20px;overflow:auto}
+#start,#ftp{background:none}
+.scene{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.scene::after{content:'';position:absolute;left:-50%;right:-50%;bottom:0;height:36%;transform:perspective(260px) rotateX(60deg);transform-origin:bottom;animation:gridmv 2.4s linear infinite;background:repeating-linear-gradient(90deg,var(--gc) 0 2px,transparent 2px 60px),repeating-linear-gradient(0deg,var(--gc) 0 2px,transparent 2px 26px)}
+.bg-start{--gc:rgba(0,240,255,.55);background:radial-gradient(circle at 50% 62%,#ffe066 0,#ff8a3d 14%,transparent 15%),linear-gradient(#0d0020 0%,#4a0a5c 40%,#ff2e97 62%,#ff8a3d 66%,#07000f 66%)}
+.bg-ftp{--gc:rgba(123,44,255,.75);background:radial-gradient(circle at 50% 62%,#00f0ff 0,#7b2cff 14%,transparent 15%),linear-gradient(#001a1f 0%,#052a4a 40%,#00b8c8 62%,#7b2cff 66%,#07000f 66%)}
+@keyframes gridmv{to{background-position:0 0,0 26px}}
+.hidden{display:none!important}
+h1{margin:0;font-family:Bungee,system-ui;font-size:clamp(44px,11vw,96px);line-height:.95;font-style:italic;background:linear-gradient(#fff 0%,#ffd1ec 35%,var(--pink) 60%,var(--purple) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px var(--pink)) drop-shadow(0 0 24px var(--purple))}
+h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-style:italic;color:var(--teal);text-shadow:0 0 6px #fff,0 0 18px var(--teal),0 0 40px var(--teal)}
+.sub{font-size:12px;letter-spacing:5px;color:var(--teal);text-shadow:0 0 8px var(--teal);margin:14px 0 18px}
+.rules{max-width:540px;font-size:13px;line-height:1.6;color:#ffd6ee;margin:0 0 14px}
+.rules b{color:var(--yellow)}
+.lbl{font-size:10px;letter-spacing:3px;color:#ffb3e0;margin:4px 0 6px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+.btn{font-family:Orbitron,system-ui;font-weight:800;background:rgba(0,0,0,.3);color:var(--teal);border:2px solid var(--teal);padding:10px 16px;box-shadow:0 0 14px var(--teal),inset 0 0 10px rgba(0,240,255,.2);text-transform:uppercase;letter-spacing:2px;cursor:pointer;transform:skewX(-8deg);margin:5px;font-size:12px}
+.btn.p{color:var(--pink);border-color:var(--pink);box-shadow:0 0 14px var(--pink),inset 0 0 10px rgba(255,46,151,.2)}
+.btn.sel{background:var(--teal);color:#000;box-shadow:0 0 18px var(--teal)}
+.btn:active{transform:skewX(-8deg) scale(.97)}
+.big{font-family:Bungee,system-ui;font-size:clamp(50px,13vw,120px);color:#fff;font-style:italic;animation:pulse .9s infinite alternate}
+.big.bust{text-shadow:0 0 6px #fff,0 0 18px var(--pink),0 0 40px var(--pink),0 0 70px var(--purple)}
+.big.ok{color:var(--teal);text-shadow:0 0 6px #fff,0 0 18px var(--teal),0 0 40px var(--teal)}
+.timer{font-family:Bungee,system-ui;font-size:clamp(60px,16vw,140px);color:var(--yellow);text-shadow:0 0 8px var(--yellow),0 0 26px var(--orange);margin:6px 0}
+.es{font-size:14px;color:var(--yellow);text-shadow:0 0 8px var(--yellow);letter-spacing:2px;margin:10px 0 6px}
+.hs{font-size:12px;color:#ffd6ee;line-height:1.8;margin:8px 0 14px;min-height:20px}
+.hs .hit{color:var(--pink);text-shadow:0 0 8px var(--pink);font-weight:800}
+.newhi{font-family:Bungee,system-ui;color:var(--pink);text-shadow:0 0 10px var(--pink);font-size:18px;letter-spacing:2px;margin-bottom:8px;min-height:24px}
+.ftpbox{width:min(90vw,420px);height:14px;border:1px solid var(--orange);background:#000;transform:skewX(-12deg);margin:10px 0}
+.ftpbox i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--yellow));box-shadow:0 0 12px var(--yellow)}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+#bt,#ftpres{font-size:11px;color:var(--teal);margin-top:10px;letter-spacing:1px;max-width:520px;line-height:1.6}
+#ftpres{color:var(--yellow);font-size:14px;text-shadow:0 0 8px var(--yellow)}
+#ftp{justify-content:flex-start;gap:10px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:24px}
+#ftp>*{flex-shrink:0}
+#ftp .timer{font-size:clamp(48px,12vw,96px);margin:0}
+#ftp .rules{margin:0;font-size:12px}
+#fchart{width:min(92vw,520px);height:180px;border:1px solid var(--teal);background:rgba(0,0,0,.6);box-shadow:0 0 12px rgba(0,240,255,.4);display:block}
+.live{font-size:12px;letter-spacing:2px;color:var(--teal);text-shadow:0 0 6px var(--teal);margin-bottom:6px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud" id="hud">
+  <div class="top">
+    <div>
+      <div class="wanted" id="stars">☆☆☆☆☆</div>
+      <div class="wlabel" id="wlabel">ROND RIJDEN</div>
+      <button class="mute" id="mute" title="Geluid aan/uit">🔊</button>
+      <button class="mute" id="pause" title="Pauze">⏸</button>
+    </div>
+    <div>
+      <div class="stat sc"><span>SCORE</span><b id="score">0</b></div>
+      <div class="stat"><span>TIJD</span><b id="time">∞</b></div>
+      <div class="stat"><span>VERMOGEN</span><b><span id="pw">0</span> W</b></div>
+      <div class="stat"><span>% FTP · <span id="ftpv"></span></span><b><span id="pct">0</span>%</b></div>
+      <div class="stat"><span>CADANS</span><b><span id="cd">0</span> rpm</b></div>
+    </div>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="sub2" id="sub"></div>
+  <div class="bottom">
+    <div class="gaplabel">SPRINT</div>
+    <div class="bar sp"><i id="spr"></i></div>
+    <div class="gaplabel">AFSTAND TOT POLITIE</div>
+    <div class="bar"><i id="gap"></i></div>
+    <button class="btn" id="pubtn" style="pointer-events:auto;margin:0 0 8px;font-size:11px">⚡ lading 0%</button>
+    <div class="sim" id="sim">
+      <label>VERMOGEN SIMULEREN: <b id="pwv">0</b> W<input id="pr" type="range" min="0" max="500" step="5" value="0"></label>
+      <label>CADANS SIMULEREN: <b id="crv">0</b> rpm<input id="cr" type="range" min="0" max="130" step="1" value="0"></label>
+    </div>
+  </div>
+</div>
+<div class="screen" id="start"><div class="scene bg-start"></div>
+  <h1>WANTED<br>RIDE</h1>
+  <div class="sub">ZWIFT · KICKR · POLITIE</div>
+  <p class="rules">
+    Hoe <b>harder je trapt</b> (in % van je FTP), hoe meer sterren en politie er achter je aan komt: eerst een fiets, dan auto's, een helikopter en uiteindelijk een tank.<br><br>
+    Houd je <b>cadans tussen 85 en 105 rpm</b> om ze af te schudden. Zakt die onder de <b>70 rpm</b>, dan komen ze dichterbij. Trap je <b>110+ rpm</b> voor een tijd, dan ontploft je sprint en valt er een ster weg.
+  </p>
+  <div class="lbl">JOUW FTP (WATT)</div>
+  <div class="row">
+    <input type="number" id="ftpin" min="50" max="600" step="1">
+    <button class="btn" id="ftpbtn">⚙ FTP test</button>
+  </div>
+  <div class="lbl" style="margin-top:12px">RONDE DUUR</div>
+  <div class="row" id="durs">
+    <button class="btn dbtn" data-d="60">1 min</button>
+    <button class="btn dbtn sel" data-d="180">3 min</button>
+    <button class="btn dbtn" data-d="300">5 min</button>
+    <button class="btn dbtn" data-d="0">∞ Eindeloos</button>
+  </div>
+  <div class="lbl" style="margin-top:12px">HIGHSCORES</div>
+  <div class="hs" id="hs-start"></div>
+  <div class="row">
+    <button class="btn p" id="go">▶ Start</button>
+    <button class="btn" id="btconn">⚡ Trainer (Bluetooth)</button>
+  </div>
+  <div id="bt"></div>
+</div>
+
+<div class="screen hidden" id="end">
+  <div class="big" id="endTitle">BUSTED</div>
+  <div class="es" id="es"></div>
+  <div class="newhi" id="newhi"></div>
+  <div class="lbl">HIGHSCORES · <span id="endmode"></span></div>
+  <div class="hs" id="hs-end"></div>
+  <div class="row">
+    <button class="btn p" id="again">↻ Opnieuw</button>
+    <button class="btn" id="menu">Menu</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="ftp"><div class="scene bg-ftp"></div>
+  <h2>FTP TEST</h2>
+  <p class="rules" style="margin-top:14px">
+    Warm 10 min rustig in, rij daarna gelijkmatig en zo hard mogelijk. <b>FTP = 95% van je gemiddelde.</b>
+  </p>
+  <div class="lbl">DUUR</div>
+  <div class="row" id="ftpdurs">
+    <button class="btn fdbtn sel" data-d="1200">20 min (echt)</button>
+    <button class="btn fdbtn" data-d="60">1 min (demo)</button>
+  </div>
+  <div class="timer" id="ftime">20:00</div>
+  <div class="ftpbox"><i id="fprog"></i></div>
+  <div class="es" id="favg">Gemiddeld: 0 W</div>
+  <div class="lbl">VERMOGEN-VERLOOP · STERDREMPELS</div>
+  <canvas id="fchart"></canvas>
+  <div class="live" id="flive"></div>
+  <div id="ftpres"></div>
+  <div class="row">
+    <button class="btn p" id="fstart">▶ Start test</button>
+    <button class="btn" id="fstop">■ Stop</button>
+    <button class="btn" id="fback">← Terug</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="pause"><h2>PAUZE</h2><div class="row" style="margin-top:20px"><button class="btn p" id="resume">▶ Doorgaan</button><button class="btn" id="quit">Menu</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('c'),g=cv.getContext('2d');
+let w,h,dpr;
+function rs(){dpr=Math.min(2,devicePixelRatio||1);w=innerWidth;h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;g.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',rs);rs();
+
+/* ---------- Instellingen ---------- */
+const TH=[55,75,90,105,120];                 // % FTP nodig per ster (1..5)
+const VEH=[{e:'🚲',st:1,k:'bike'},{e:'🚓',st:2,k:'car'},{e:'🚓',st:3,k:'car'},{e:'🚁',st:4,k:'heli'},{e:'🛡️',st:5,k:'tank'}];
+const BLD=Array.from({length:26},()=>({x:Math.random(),w:30+Math.random()*50,h:60+Math.random()*150,c:['#ff2e97','#00f0ff','#ff8a3d','#ffe066'][Math.floor(Math.random()*4)]}));
+const DURNAME={60:'1 MIN',180:'3 MIN',300:'5 MIN',0:'EINDELOOS'};
+
+function loadFTP(){try{return +localStorage.getItem('wanted_ride_ftp')||250}catch(e){return 250}}
+function saveFTP(v){try{localStorage.setItem('wanted_ride_ftp',String(v))}catch(e){}}
+let FTP=loadFTP();
+
+let dur=180,ftDur=1200;
+const S={power:0,cad:0,gap:70,stars:0,stepT:0,decT:0,dist:0,score:0,road:0,t:0,running:false,live:false,
+  timeLeft:0,sprint:0,reliefT:0,boomT:0,tierMsgT:0,msgT:0,msgTxt:'',streak:0,prevZone:false,slowCd:0,prevZoneT:0};
+const FT={on:false,t:0,sum:0,n:0,pts:[],ns:0};
+let NX=0;
+
+/* ---------- Geluid ---------- */
+let AC=null,M,ENG,ENGG,SIR,SIRG,NZ,muted=false;
+function initAudio(){
+  if(AC){if(AC.state==='suspended')AC.resume();return}
+  AC=new(window.AudioContext||window.webkitAudioContext)();
+  M=AC.createGain();M.gain.value=.4;M.connect(AC.destination);
+  ENG=AC.createOscillator();ENG.type='sawtooth';ENGG=AC.createGain();ENGG.gain.value=0;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;
+  ENG.connect(lp);lp.connect(ENGG);ENGG.connect(M);ENG.start();
+  SIR=AC.createOscillator();SIR.type='triangle';SIRG=AC.createGain();SIRG.gain.value=0;
+  SIR.connect(SIRG);SIRG.connect(M);SIR.start();
+  const b=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;NZ=b;
+}
+function tone(f,dur,type,vol,f2){
+  if(!AC)return;const o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime;
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(gn);gn.connect(M);o.start(t);o.stop(t+dur);
+}
+function noise(dur,vol){
+  if(!AC)return;const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=NZ;
+  gn.gain.setValueAtTime(vol,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);
+  s.connect(gn);gn.connect(M);s.start();s.stop(AC.currentTime+dur);
+}
+const SFX={
+  tier(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18,'square',.12),i*90))},
+  perfect(){tone(1320,.12,'sine',.12)},
+  slow(){tone(180,.25,'sawtooth',.08,120)},
+  bust(){noise(.8,.5);tone(440,.9,'sawtooth',.25,40)},
+  escape(){[880,1100,1320].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.12),i*70))},
+  boom(){noise(.6,.7);tone(220,.5,'sawtooth',.3,40);setTimeout(()=>tone(1500,.25,'triangle',.15,300),60)}
+};
+function audioFrame(c){
+  if(!AC)return;const now=AC.currentTime;
+  M.gain.setTargetAtTime(muted?0:.4,now,.05);
+  const on=S.running;
+  ENG.frequency.setTargetAtTime(45+S.power*.35,now,.1);
+  ENGG.gain.setTargetAtTime(on?.03+Math.min(.07,S.power/5000):0,now,.1);
+  SIR.frequency.setTargetAtTime(640+260*Math.sin(S.t*5),now,.05);
+  SIRG.gain.setTargetAtTime(on?c*c*.09:0,now,.1);
+}
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊'};
+
+/* ---------- Highscores ---------- */
+function loadHS(){try{return JSON.parse(localStorage.getItem('wanted_ride_hs')||'{}')}catch(e){return {}}}
+function saveHS(o){try{localStorage.setItem('wanted_ride_hs',JSON.stringify(o))}catch(e){}}
+function addHS(){
+  const all=loadHS(),k=String(dur),arr=all[k]||[],id=Date.now();
+  arr.push({s:Math.round(S.score),d:Math.round(S.dist),t:id});
+  arr.sort((a,b)=>b.s-a.s);all[k]=arr.slice(0,5);saveHS(all);
+  return all[k].findIndex(x=>x.t===id);
+}
+function renderHS(el,k,rank){
+  const arr=loadHS()[String(k)]||[];
+  el.innerHTML=arr.length?arr.map((r,i)=>`<div class="${i===rank?'hit':''}">${i+1}. ${r.s} pt · ${r.d} m</div>`).join(''):'Nog geen scores voor deze duur';
+}
+
+/* ---------- Spelmechanica ---------- */
+function hillK(){return 1+0.1*Math.sin(S.dist/80)}
+function thresholds(){const k=(S.reliefT>0?.85:1)*(S.nitroT>0?.8:1)*hillK();return TH.map(p=>p*k/100*FTP)}
+
+function update(dt){
+  S.t+=dt;
+  const c=S.cad,inZone=c>=85&&c<=105;
+
+  // Sterren in stappen: pas na 1,2 s boven de drempel omhoog, na 3 s eronder omlaag
+  const ws=thresholds();
+  const tgt=ws.filter(x=>S.power>=x).length;
+  if(tgt>S.stars){S.stepT+=dt;S.decT=0;if(S.stepT>=1.2){S.stars++;S.stepT=0;SFX.tier();S.tierMsgT=2.5}}
+  else if(tgt<S.stars){S.decT+=dt;S.stepT=0;if(S.decT>=3){S.stars--;S.decT=0}}
+  else{S.stepT=0;S.decT=0}
+
+  // Afstand: cadans
+  if(inZone)S.gap+=dt*6;
+  else if(c>105)S.gap+=dt*2;
+  else if(c<70)S.gap-=dt*(70-c)*.35;
+  else S.gap-=dt;
+  S.gap=Math.min(100,S.gap);
+
+  // Sprint: 110+ rpm vult de meter, daarna explosie
+  if(c>=110)S.sprint=Math.min(1,S.sprint+dt/6);
+  else S.sprint=Math.max(0,S.sprint-dt/5);
+  if(S.sprint>=1)explode();
+
+  // Combo: aaneengesloten tijd in de cadanszone
+  S.streak=inZone?S.streak+dt:0;
+  const mult=1+Math.min(3,Math.floor(S.streak/10));
+  S.dist+=dt*c/100*14;
+  S.road+=dt*(.4+c/60)*(c>0?1:.2);
+  if(!FT.on)S.score+=dt*(3+S.power/15)*mult*(c<70?0:1);
+
+  if(inZone&&!S.prevZone)SFX.perfect();
+  S.prevZone=inZone;
+  S.slowCd-=dt;
+  if(c<70&&S.slowCd<=0){SFX.slow();S.slowCd=2}
+
+  if(S.nitroT>0)S.nitroT-=dt;
+  if(inZone)S.puCharge+=dt;
+  if(S.puCharge>=30&&!S.pu){S.puCharge=0;S.pu=Math.random()<.5?'nitro':'smoke';S.msgTxt='⚡ POWER-UP VERDIENT! Tik op de knop';S.msgT=3}
+  if(S.block){
+    if(S.block.phase==='approach'){
+      S.block.b-=dt*(c/100)*20;
+      if(S.block.b<=0){S.block.phase='hit';S.block.t=4;S.block.pass=0;S.block.b=0}
+    }else{
+      if(c>=100)S.block.pass+=dt;
+      S.block.t-=dt;
+      if(S.block.t<=0){
+        if(S.block.pass>=3){S.gap=Math.min(100,S.gap+15);S.score+=200;S.msgTxt='✅ DOORGEBROKEN! +200'}
+        else{S.gap-=25;S.msgTxt='🚧 GEPAKT! ZE HALEN JE IN'}
+        S.msgT=3;S.block=null;
+      }
+    }
+  }else{
+    S.blockCd-=dt;
+    if(S.blockCd<=0){S.block={phase:'approach',b:60,t:0,pass:0};S.blockCd=25+Math.random()*10;S.msgTxt='🚧 WEGVERSPERRING! Trap 100+ rpm';S.msgT=3}
+  }
+  if(S.reliefT>0)S.reliefT-=dt;
+  if(S.boomT>0)S.boomT-=dt;
+  if(S.tierMsgT>0)S.tierMsgT-=dt;
+  if(S.msgT>0)S.msgT-=dt;
+
+  if(dur){S.timeLeft-=dt;if(S.timeLeft<=0){finish(false);return}}
+  if(S.gap<=0)finish(true);
+}
+
+function usePU(){
+  if(!S.pu||!S.running||S.paused)return;
+  if(S.pu==='nitro'){S.nitroT=8;S.msgTxt='⚡ NITRO! Drempels 20% lager, 8 s'}
+  else{S.gap=Math.min(100,S.gap+30);S.msgTxt='💨 RAUCHBOM! +30 afstand'}
+  S.pu=null;S.msgT=3;SFX.escape();
+}
+function togglePause(){
+  if(!S.running)return;
+  S.paused=!S.paused;
+  $('pause').classList.toggle('hidden',!S.paused);
+}
+function explode(){
+  S.sprint=0;
+  if(S.stars>0)S.stars--;
+  S.reliefT=20;S.boomT=1;
+  SFX.boom();
+  S.msgTxt='💥 SPRINT-EXPLOSIE! −1 STER';S.msgT=3;
+}
+
+function finish(busted){
+  S.running=false;
+  if(busted)SFX.bust();else SFX.escape();
+  const rank=addHS();
+  $('endTitle').textContent=busted?'BUSTED':'ONTSNAPT!';
+  $('endTitle').className='big '+(busted?'bust':'ok');
+  $('es').textContent=Math.round(S.score)+' pt · '+Math.round(S.dist)+' m · '+S.stars+' ster(ren)';
+  $('newhi').textContent=rank===0?'🏆 NIEUWE HIGHSCORE!':'';
+  $('endmode').textContent=DURNAME[dur];
+  renderHS($('hs-end'),dur,rank);
+  setView('end');
+}
+
+function start(){
+  initAudio();
+  Object.assign(S,{gap:70,stars:0,stepT:0,decT:0,dist:0,score:0,running:true,timeLeft:dur,sprint:0,reliefT:0,boomT:0,tierMsgT:0,msgT:0,streak:0,prevZone:false,slowCd:0,nitroT:0,block:null,blockCd:20,puCharge:0,pu:null,paused:false});
+  $('pause').classList.add('hidden');setView('game');
+}
+function menu(){
+  S.running=false;FT.on=false;
+  setView('menu');
+  renderHS($('hs-start'),dur,-1);
+}
+
+/* ---------- FTP-test ---------- */
+function ftpShow(){
+  setView('ftp');
+  $('fstart').classList.remove('hidden');$('fstop').classList.add('hidden');
+  $('ftpres').textContent='';updateFTPUI();
+}
+function updateFTPUI(){
+  const left=ftDur-FT.t;
+  $('ftime').textContent=fmt(FT.on?left:ftDur);
+  $('fprog').style.width=(FT.on?FT.t/ftDur*100:0)+'%';
+  $('favg').textContent='Gemiddeld: '+(FT.n?Math.round(FT.sum/FT.n):0)+' W';
+  $('flive').textContent='Nu: '+Math.round(S.power)+' W · '+Math.round(S.cad)+' rpm · '+Math.round(S.power/FTP*100)+'% FTP';
+}
+function ftpStart(){
+  initAudio();S.running=false;
+  Object.assign(FT,{on:true,t:0,sum:0,n:0,pts:[],ns:0});
+  $('ftpres').textContent='';
+  $('fstart').classList.add('hidden');$('fstop').classList.remove('hidden');
+}
+function ftpEnd(save){
+  FT.on=false;
+  $('fstart').classList.remove('hidden');$('fstop').classList.add('hidden');
+  if(save&&FT.n>0){
+    const v=Math.round(FT.sum/FT.n*.95);
+    saveFTP(v);FTP=v;$('ftpin').value=v;SFX.escape();
+    $('ftpres').textContent='✓ JOUW FTP: '+v+' W · opgeslagen';
+  }else{
+    $('ftpres').textContent='Test afgebroken, FTP niet gewijzigd';
+  }
+  updateFTPUI();
+}
+document.querySelectorAll('.fdbtn').forEach(b=>b.onclick=()=>{
+  ftDur=+b.dataset.d;
+  document.querySelectorAll('.fdbtn').forEach(x=>x.classList.toggle('sel',x===b));
+  FT.t=0;FT.sum=0;FT.n=0;updateFTPUI();
+});
+$('fstart').onclick=ftpStart;
+$('fstop').onclick=()=>ftpEnd(false);
+$('fback').onclick=menu;
+$('ftpbtn').onclick=ftpShow;
+
+/* ---------- Tekenen ---------- */
+function emo(e,x,y,sz,glow){
+  g.font=`${Math.round(sz)}px serif`;g.textAlign='center';g.textBaseline='bottom';
+  g.shadowColor=glow;g.shadowBlur=16;g.fillText(e,x,y);g.shadowBlur=0;
+}
+function closeness(){return Math.max(0,Math.min(1,1-S.gap/70))}
+function fmt(sec){sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+
+function sirens(c,t){
+  if(c<=.01)return;
+  const R=Math.max(w,h)*(.25+.75*c),a=.2+.65*c,ph=Math.floor(t*4)%2;
+  for(const [x,rgb,on] of [[0,'255,30,60',ph],[w,'30,120,255',1-ph]]){
+    const gr=g.createRadialGradient(x,h/2,0,x,h/2,R);
+    gr.addColorStop(0,`rgba(${rgb},${a*(on?1:.3)})`);
+    gr.addColorStop(.55,`rgba(${rgb},${a*(on?.35:.08)})`);
+    gr.addColorStop(1,`rgba(${rgb},0)`);
+    g.fillStyle=gr;g.fillRect(0,0,w,h);
+  }
+}
+
+function draw(){
+  g.clearRect(0,0,w,h);
+  const hz=h*.5,gy=h*.68,s=Math.max(.45,Math.min(w/900,h/600)),px=w*.3,t=S.t;
+  const stars=FT.on?0:S.stars;
+
+  const sk=g.createLinearGradient(0,0,0,hz);
+  sk.addColorStop(0,'#0d0020');sk.addColorStop(.45,'#4a0a5c');sk.addColorStop(.8,'#ff2e97');sk.addColorStop(1,'#ff8a3d');
+  g.fillStyle=sk;g.fillRect(0,0,w,hz+1);
+
+  const sr=Math.min(w,h)*.2;
+  g.save();g.beginPath();g.rect(0,0,w,hz);g.clip();
+  const sg=g.createLinearGradient(0,hz-sr,0,hz);sg.addColorStop(0,'#ffe066');sg.addColorStop(1,'#ff2e97');
+  g.fillStyle=sg;g.beginPath();g.arc(w*.5,hz,sr,0,7);g.fill();
+  g.fillStyle='#4a0a5c';for(let i=0;i<5;i++)g.fillRect(w*.5-sr,hz-sr*(.1+i*.14),sr*2,sr*.04+i*2);
+  g.restore();
+
+  const W2=w+200;
+  for(const b of BLD){
+    const x=(((b.x*W2+S.road*6)%W2)+W2)%W2-100;
+    g.fillStyle='#120226';g.fillRect(x,hz-b.h*s,b.w*s,b.h*s);
+    g.fillStyle=b.c;g.fillRect(x+b.w*s*.35,hz-b.h*s*.7,4*s,6*s);g.fillRect(x+b.w*s*.65,hz-b.h*s*.4,4*s,6*s);
+  }
+
+  g.fillStyle='#07000f';g.fillRect(0,hz,w,h-hz);
+  for(let k=0;k<14;k++){
+    const f=((k+S.road)%14)/14,y=hz+(h-hz)*f*f;
+    g.strokeStyle=`rgba(0,240,255,${.15+f*.6})`;g.lineWidth=1+f*3;
+    g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();
+  }
+  g.strokeStyle='rgba(255,46,151,.35)';g.lineWidth=1;
+  for(let i=-10;i<=10;i++){g.beginPath();g.moveTo(w/2,hz);g.lineTo(w/2+i*w*.12,h);g.stroke()}
+
+  // Politie rechts van de fietser: i=0 is het dichtst bij
+  NX=px+s*(100+S.gap*1.1);
+  for(let i=VEH.length-1;i>=0;i--){
+    const v=VEH[i];if(stars<v.st)continue;
+    const x=px+s*(100+i*55+S.gap*1.1);
+    if(v.k==='bike'){
+      emo('🚲',x,gy,70*s,'#2a7bff');
+      if(Math.floor(t*6)%2)emo('🚨',x,gy-70*s,40*s,'#ff2222');
+    }else if(v.k==='car'){
+      emo(v.e,x,gy,70*s,'#2a7bff');
+      if(Math.floor(t*6)%2)emo('🚨',x,gy-60*s,30*s,'#ff2222');
+    }else if(v.k==='heli'){
+      const y=h*.3,hx=px;
+      const bg=g.createLinearGradient(0,y,0,gy);
+      bg.addColorStop(0,'rgba(255,240,180,.38)');bg.addColorStop(1,'rgba(255,240,180,0)');
+      g.fillStyle=bg;g.beginPath();g.moveTo(hx+6*s,y+18*s);g.lineTo(hx+70*s,gy);g.lineTo(hx-70*s,gy);g.closePath();g.fill();
+      emo(v.e,hx,y,80*s,'#ff8a3d');
+    }else emo(v.e,x,gy,80*s,'#ff8a3d');
+  }
+  if(S.block){const gx=px-s*S.block.b*2.2;emo('🚧',gx,gy,64*s,'#ff8a3d')}
+  emo('🚴',px,gy,80*s,'#ff2e97');
+
+  // Sprint-explosie: ring bij de dichtstbijzijnde politie
+  if(S.boomT>0){
+    const p=1-S.boomT,r=20*s+p*140*s;
+    g.strokeStyle=`rgba(255,224,102,${S.boomT})`;g.lineWidth=6*s*S.boomT+1;
+    g.shadowColor='#ff8a3d';g.shadowBlur=20;
+    g.beginPath();g.arc(NX,gy-40*s,r,0,7);g.stroke();g.shadowBlur=0;
+    g.fillStyle=`rgba(255,255,255,${S.boomT*.25})`;g.fillRect(0,0,w,h);
+  }
+
+  const heat=Math.min(.45,stars*.09);
+  const vg=g.createRadialGradient(w/2,h/2,h*.3,w/2,h/2,h*.9);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(255,20,80,${heat})`);
+  g.fillStyle=vg;g.fillRect(0,0,w,h);
+
+  sirens(FT.on?0:closeness(),t);
+}
+
+/* ---------- HUD ---------- */
+function setMsg(t,c){const m=$('msg');m.textContent=t;m.style.color=c;m.style.textShadow=`0 0 12px ${c}`}
+function hud(){
+  $('pw').textContent=Math.round(S.power);
+  $('pct').textContent=Math.round(S.power/FTP*100);
+  $('ftpv').textContent='('+FTP+' W)';
+  $('cd').textContent=Math.round(S.cad);
+  $('score').textContent=Math.round(S.score);
+  $('time').textContent=dur?fmt(S.timeLeft):'∞';
+  const n=S.stars;
+  $('stars').textContent='★'.repeat(n)+'☆'.repeat(5-n);
+  $('wlabel').textContent=n?'WANTED · '+['','VERKENNING','ACHTERVOLGING','ZWARE JACHT','HELIKOPTER','TANK'][n]:'ROND RIJDEN';
+  $('gap').style.width=Math.max(0,S.gap)+'%';
+  $('gap').style.background=S.gap<30?'#ff2222':'';
+  $('spr').style.width=(S.sprint*100)+'%';
+  $('pwv').textContent=Math.round(S.power);
+  $('crv').textContent=Math.round(S.cad);
+  $('pubtn').textContent=S.pu?(S.pu==='nitro'?'⚡ NITRO (tik)':'💨 RAUCHBOM (tik)'):'⚡ lading '+Math.round((S.puCharge||0)/30*100)+'%';
+
+  const ws=thresholds();
+  const mult=1+Math.min(3,Math.floor(S.streak/10));
+  if(S.running){
+    const next=n<5?Math.ceil(ws[n]):null;
+    $('sub').textContent=(next?`VOLGENDE STER ≥ ${next} W · `:'MAXIMUM STERREN · ')+(mult>1?`COMBO ×${mult}`:'')+(S.reliefT>0?` · RUST ${Math.ceil(S.reliefT)}s`:'')+(S.nitroT>0?` · NITRO ${Math.ceil(S.nitroT)}s`:'')+(Math.sin(S.dist/80)>0?' · ⛰ KLIM':' · ⬇ DAAL');
+  }else $('sub').textContent='';
+
+  if(S.tierMsgT>0){setMsg('🚨 NIEUWE EENHEID!','#ff2222');return}
+  if(S.msgT>0){setMsg(S.msgTxt,'#ffe066');return}
+  if(S.running){
+    if(S.cad<70)setMsg('TE TRAAG! ZE HALEN JE IN','#ff2e97');
+    else if(S.cad<=105)setMsg(S.cad>=85?'PERFECTE CADANS':'','#00f0ff');
+    else setMsg('TOP! ZE VERLIEZEN JE','#ffe066');
+  }else setMsg('','#fff');
+}
+
+/* ---------- Views ---------- */
+function setView(v){
+  const game=v==='game'||v==='end';
+  $('c').style.display=game?'block':'none';
+  $('hud').style.display=v==='game'?'flex':'none';
+  $('start').classList.toggle('hidden',v!=='menu');
+  $('ftp').classList.toggle('hidden',v!=='ftp');
+  $('end').classList.toggle('hidden',v!=='end');
+}
+
+/* ---------- FTP-grafiek: vermogen met sterdrempels ---------- */
+function drawChart(){
+  const c=$('fchart');
+  if(!c||$('ftp').classList.contains('hidden'))return;
+  const W=c.clientWidth,H=c.clientHeight;
+  if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const L=34,R=8,T=10,B=18,pw=W-L-R,ph=H-T-B;
+  let mx=Math.max(FTP*1.35,100);FT.pts.forEach(p=>{if(p[1]>mx)mx=p[1]*1.1});
+  const X=t=>L+pw*(t/ftDur),Y=p=>T+ph*(1-p/mx);
+  const cols=['#00f0ff','#ffe066','#ff8a3d','#ff2e97','#ff2222'];
+  x.font='9px Orbitron,sans-serif';
+  TH.forEach((p,i)=>{
+    const yy=Y(p/100*FTP);
+    x.strokeStyle=cols[i];x.globalAlpha=.85;x.setLineDash([4,4]);x.lineWidth=1;
+    x.beginPath();x.moveTo(L,yy);x.lineTo(L+pw,yy);x.stroke();x.setLineDash([]);x.globalAlpha=1;
+    x.fillStyle=cols[i];x.fillText('★'+(i+1)+' '+p+'%',L+4,yy-3);
+  });
+  x.strokeStyle='rgba(255,255,255,.5)';x.beginPath();x.moveTo(L,Y(FTP));x.lineTo(L+pw,Y(FTP));x.stroke();
+  x.fillStyle='#fff';x.fillText('FTP '+FTP+' W',L+pw-70,Y(FTP)-3);
+  x.strokeStyle='rgba(255,255,255,.3)';x.beginPath();x.moveTo(L,T);x.lineTo(L,T+ph);x.lineTo(L+pw,T+ph);x.stroke();
+  x.fillStyle='#ffb3e0';x.fillText(Math.round(mx)+' W',2,T+8);x.fillText('0',L-10,T+ph);
+  if(FT.n>0){const ya=Y(FT.sum/FT.n);x.strokeStyle='rgba(0,240,255,.8)';x.setLineDash([2,6]);x.beginPath();x.moveTo(L,ya);x.lineTo(L+pw,ya);x.stroke();x.setLineDash([])}
+  if(FT.pts.length>1){
+    x.strokeStyle='#ffe066';x.lineWidth=2;x.shadowColor='#ffe066';x.shadowBlur=8;x.beginPath();
+    FT.pts.forEach((p,i)=>{const xx=X(p[0]),yy=Y(p[1]);i?x.lineTo(xx,yy):x.moveTo(xx,yy)});
+    x.stroke();x.shadowBlur=0;
+  }
+}
+
+/* ---------- Loop ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(S.running&&!S.paused)update(dt);else S.t+=dt;
+  if(FT.on){
+    FT.t+=dt;FT.sum+=S.power*dt;FT.n+=dt;
+    FT.ns-=dt;if(FT.ns<=0){FT.pts.push([FT.t,S.power]);FT.ns=.5}
+    updateFTPUI();
+    if(FT.t>=ftDur)ftpEnd(true);
+  }
+  audioFrame(S.running&&!FT.on?closeness():0);
+  draw();
+  if(!$('ftp').classList.contains('hidden'))updateFTPUI();
+  drawChart();
+  hud();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- Bluetooth (FTMS Indoor Bike Data) ---------- */
+function parseBike(dv){
+  const f=dv.getUint16(0,true);let o=2;
+  if(!(f&1))o+=2;
+  if(f&2)o+=2;
+  if(f&4){S.cad=dv.getUint16(o,true)/2;o+=2}
+  if(f&8)o+=2;
+  if(f&16)o+=3;
+  if(f&32)o+=2;
+  if(f&64)S.power=dv.getInt16(o,true);
+}
+async function connectBLE(){
+  initAudio();
+  if(!navigator.bluetooth){
+    $('bt').textContent='Web Bluetooth werkt niet hier. Gebruik Chrome of Edge (desktop of Android). Niet op iPhone/Safari.';return;
+  }
+  try{
+    const d=await navigator.bluetooth.requestDevice({filters:[{services:[0x1826]}],optionalServices:[0x1826]});
+    const server=await d.gatt.connect();
+    const srv=await server.getPrimaryService(0x1826);
+    const ch=await srv.getCharacteristic(0x2AD2);
+    ch.addEventListener('characteristicvaluechanged',e=>parseBike(e.target.value));
+    await ch.startNotifications();
+    S.live=true;$('sim').classList.add('hidden');
+    $('bt').textContent='✓ Verbonden met '+(d.name||'trainer')+' · trap maar!';
+  }catch(e){$('bt').textContent='Verbinden mislukt: '+e.message}
+}
+
+/* ---------- Invoer & knoppen ---------- */
+$('pr').addEventListener('input',e=>S.power=+e.target.value);
+$('cr').addEventListener('input',e=>S.cad=+e.target.value);
+addEventListener('keydown',e=>{
+  if(S.live)return;
+  if(e.key==='ArrowUp')S.power=Math.min(500,S.power+10);
+  else if(e.key==='ArrowDown')S.power=Math.max(0,S.power-10);
+  else if(e.key==='ArrowRight')S.cad=Math.min(130,S.cad+2);
+  else if(e.key==='ArrowLeft')S.cad=Math.max(0,S.cad-2);
+  else return;
+  $('pr').value=S.power;$('cr').value=S.cad;e.preventDefault();
+});
+document.querySelectorAll('.dbtn').forEach(b=>b.onclick=()=>{
+  dur=+b.dataset.d;
+  document.querySelectorAll('.dbtn').forEach(x=>x.classList.toggle('sel',x===b));
+  renderHS($('hs-start'),dur,-1);
+});
+$('ftpin').value=FTP;
+$('ftpin').onchange=e=>{const v=Math.max(50,Math.min(600,+e.target.value||250));saveFTP(v);FTP=v;e.target.value=v};
+$('go').onclick=start;
+$('again').onclick=start;
+$('menu').onclick=menu;
+$('btconn').onclick=connectBLE;
+$('pause').onclick=togglePause;
+$('resume').onclick=togglePause;
+$('quit').onclick=()=>{S.paused=false;$('pause').classList.add('hidden');menu()};
+$('pubtn').onclick=usePU;
+addEventListener('keydown',e=>{if(e.key==='p'||e.key==='Escape')togglePause();if(e.key===' '){e.preventDefault();usePU()}});
+setView('menu');
+renderHS($('hs-start'),dur,-1);
+</script>
+</body>
+</html>
