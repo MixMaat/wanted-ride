@@ -93,9 +93,43 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
 #fchart{width:100%;height:150px;border:1px solid var(--teal);background:rgba(0,0,0,.6);display:block}
 .ftp-res{min-height:20px}
 .ftp-foot{margin-top:4px}
+.sub2s{font-size:11px;letter-spacing:2px;color:var(--teal);margin:6px 0}
+.cards{display:grid;gap:12px;width:min(94vw,560px);margin-top:10px}
+.gcard{background:rgba(10,0,25,.92);border:2px solid var(--teal);box-shadow:0 0 16px rgba(0,240,255,.35);padding:12px;text-align:left;cursor:pointer}
+.gcard.c-s8{border-color:var(--pink);box-shadow:0 0 16px rgba(255,46,151,.4)}
+.gcard.c-vl{border-color:var(--orange);box-shadow:0 0 16px rgba(255,138,61,.4)}
+.gcard h3{font-family:Bungee,system-ui;font-size:22px;margin:0;color:var(--yellow)}
+.gcard p{font-size:12px;line-height:1.5;color:#ffd6ee;margin:6px 0 8px}
+.ln.rico{color:#ffd24a;border-color:#ffd24a}
+.ln.maya{color:#2ee6d6;border-color:#2ee6d6}
+.ln.dante{color:#ff4d4d;border-color:#ff4d4d}
+.ln.jax{color:#c58bff;border-color:#c58bff}
+.ln.speler{color:#fff;border-color:#fff}
+body.s8 #pubtn,body.s8 .sim,body.s8 .gaplabel,body.s8 .bar{display:none!important}
+body.s8.erg .gearrow{display:none!important}
+.s8bar{position:relative;display:none;height:12px;margin:6px 0 4px;border:1px solid #fff;background:#000}
+body.s8 .s8bar{display:flex}
+.s8seg{height:100%;min-width:0;display:block}
+.s8w{background:#2ee6d6}.s8s{background:linear-gradient(90deg,#ff2e97,#ffe066);box-shadow:0 0 8px #ff2e97}.s8r{background:#3b1e5c}.s8c{background:#2a6bff}
+.s8mark{position:absolute;top:-5px;bottom:-5px;width:3px;background:#fff;box-shadow:0 0 8px #fff;left:0}
 .gearrow{display:flex;gap:8px;align-items:center;pointer-events:auto;margin-bottom:8px}
 .gbtn{margin:0;padding:6px 14px}
 .gbox{font-family:Bungee,system-ui;font-size:16px;color:var(--yellow);text-shadow:0 0 8px var(--yellow);border:1px solid var(--yellow);padding:4px 10px;background:var(--panel)}
+@media (orientation:landscape) and (max-height:600px){
+  .wanted{font-size:18px}
+  .stat{padding:2px 6px;min-width:0}
+  .stat b{font-size:13px}
+  .stat span{font-size:7px}
+  .story{max-height:26vh;overflow:hidden}
+  .ln{font-size:10px;line-height:1.3;padding:3px 6px}
+  .msg{font-size:14px}
+  .sub2{font-size:9px}
+  .bar{margin-bottom:4px}
+  .gearrow{margin-bottom:4px}
+  .gbtn{padding:4px 8px}
+  .gbox{font-size:12px}
+  .mute{padding:0 6px}
+}
 </style>
 </head>
 <body>
@@ -107,29 +141,30 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
       <div class="wanted" id="stars">☆☆☆☆☆</div>
       <div class="wlabel" id="wlabel">ROND RIJDEN</div>
       <button class="mute" id="mute" title="Geluid aan/uit">🔊</button>
-      <button class="mute" id="pause" title="Pauze">⏸</button>
+      
       <div class="story" id="story"></div>
     </div>
     <div>
       <div class="stat sc"><span>SCORE</span><b id="score">0</b></div>
-      <div class="stat"><span>TIJD</span><b id="time">∞</b></div>
+      <div class="stat"><span id="tlbl">TIJD</span><b id="time">∞</b></div>
       <div class="stat"><span>VERMOGEN</span><b><span id="pw">0</span> W</b></div>
-      <div class="stat"><span>% FTP · <span id="ftpv"></span></span><b><span id="pct">0</span>%</b></div>
+      <div class="stat"><span><span id="plbl">% FTP</span> · <span id="ftpv"></span></span><b><span id="pct">0</span>%</b></div>
       <div class="stat"><span>CADANS</span><b><span id="cd">0</span> rpm</b></div>
     </div>
   </div>
   <div class="msg" id="msg"></div>
   <div class="sub2" id="sub"></div>
   <div class="bottom">
+    <div class="s8bar" id="s8bar"></div>
     <div class="gaplabel">SPRINT</div>
     <div class="bar sp"><i id="spr"></i></div>
     <div class="gaplabel">AFSTAND TOT POLITIE</div>
     <div class="bar"><i id="gap"></i></div>
     <button class="btn" id="pubtn" style="pointer-events:auto;margin:0 0 8px;font-size:11px">⚡ lading 0%</button>
     <div class="gearrow"><button class="btn gbtn" id="gdn">▼</button><div class="gbox" id="gval">G 6</div><button class="btn gbtn" id="gup">▲</button><div class="gbox" id="gkmh">0 km/u</div></div>
-    <div class="sim" id="sim">
-      <label>VERMOGEN SIMULEREN: <b id="pwv">0</b> W<input id="pr" type="range" min="0" max="500" step="5" value="0"></label>
-      <label>CADANS SIMULEREN: <b id="crv">0</b> rpm<input id="cr" type="range" min="0" max="130" step="1" value="0"></label>
+    <div hidden>
+      
+      
     </div>
   </div>
 </div>
@@ -137,7 +172,7 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
   <h1>WANTED<br>RIDE</h1>
   <div class="sub">ZWIFT · KICKR · POLITIE</div>
   <p class="rules">
-    Het vermogen loopt steeds op, en elke twee stappen komt er een ster bij. Met <b>ERG aan</b> zet de trainer het doelvermogen. Met <b>ERG uit</b> haal jij het doel zelf: lukt dat niet, dan krijg je een aftelling en een kans om bij te trappen.<br><br>
+    Het vermogen loopt steeds op, en elke twee stappen komt er een ster bij. Met <b>ERG</b> zet de trainer het doelvermogen. Met <b>SIM</b> rijd je vrij met hellingen en 24 versnellingen, en haal jij het doel zelf. Lukt dat niet, dan krijg je een aftelling.<br><br>
     Houd je <b>cadans tussen 85 en 105 rpm</b> om ze af te schudden. Zakt die onder de <b>70 rpm</b>, dan komen ze dichterbij. Trap je <b>110+ rpm</b> voor een tijd, dan ontploft je sprint en valt er een ster weg.
   </p>
   <div class="lbl">JOUW FTP (WATT)</div>
@@ -145,19 +180,30 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
     <input type="number" id="ftpin" min="50" max="600" step="1">
     <button class="btn" id="ftpbtn">⚙ FTP test</button>
   </div>
-  <div class="lbl" style="margin-top:12px">RONDE DUUR</div>
-  <div class="row" id="durs">
-    <button class="btn dbtn" data-d="60">1 min</button>
-    <button class="btn dbtn sel" data-d="180">3 min</button>
-    <button class="btn dbtn" data-d="300">5 min</button>
-    <button class="btn dbtn" data-d="0">∞ Eindeloos</button>
+  <div class="lbl" style="margin-top:12px">MOEILIJKHEID</div>
+  <div class="row">
+    <button class="btn ddbtn" data-k="rustig">Rustig</button>
+    <button class="btn ddbtn" data-k="normaal">Normaal</button>
+    <button class="btn ddbtn" data-k="uitdagend">Uitdagend</button>
   </div>
-  <div class="lbl" style="margin-top:12px">HIGHSCORES</div>
-  <div class="hs" id="hs-start"></div>
+  <div class="lbl" style="margin-top:12px">SPEELDUUR VERMOGENSOPBOUW (12 STAPPEN)</div>
+  <div class="row" id="durs">
+    
+    
+    
+    <button class="btn dbtn" data-d="8">8 min</button>
+    <button class="btn dbtn" data-d="10">10 min</button>
+    <button class="btn dbtn" data-d="15">15 min</button>
+    <button class="btn dbtn" data-d="20">20 min</button>
+    <button class="btn dbtn" data-d="30">30 min</button>
+    <input type="number" id="pcustom" min="1" max="180" step="1" placeholder="eigen min" style="width:120px">
+  </div>
+  <div class="row"><button class="btn" id="histbtn">📊 Historie</button></div>
   <div class="row">
     <button class="btn p" id="go">▶ Start</button>
+    <button class="btn" id="vlback">← Hoofdmenu</button>
     <button class="btn" id="btconn">⚡ Trainer (Bluetooth)</button>
-    <button class="btn" id="ergbtn">ERG: AAN (aanbevolen)</button>
+    <button class="btn" id="ergbtn">Modus: ERG (aanbevolen)</button>
   </div>
   <div id="bt"></div>
 </div>
@@ -178,13 +224,13 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
   <div class="ftp-wrap">
     <div class="ftp-head">
       <h2>FTP TEST</h2>
-      <div class="ftp-sub">Warm 10 min rustig in · daarna 20 min zo gelijkmatig en hard mogelijk · FTP = 95% van je gemiddelde</div>
+      <div class="ftp-sub">ERG-ramp: je vermogen stijgt elke minuut met 20 W. Stop als je het niet meer haalt.</div>
     </div>
     <div class="ftp-grid">
       <div class="card">
         <div class="lbl">DUUR</div>
         <div class="row" id="ftpdurs">
-          <button class="btn fdbtn sel" data-d="1200">20 min (echt)</button>
+          <button class="btn fdbtn sel" data-d="1200">ERG-ramp</button>
           
         </div>
         <div class="timer" id="ftime" style="font-size:clamp(40px,9vw,64px);margin:4px 0">20:00</div>
@@ -206,15 +252,23 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
     <div id="flive" hidden></div>
     <div id="ftpres" class="ftp-res"></div>
     <div class="row ftp-foot">
-      <button class="btn p" id="fstart">▶ Start test</button>
-      <button class="btn" id="framp">⛰ Ramp-test</button>
+      <button class="btn p" id="fstart">▶ Start ERG-test</button>
+      
       <button class="btn" id="fstop">■ Stop</button>
+      <button class="btn" id="fhbtn">📈 Geschiedenis</button>
       <button class="btn" id="fback">← Terug</button>
     </div>
   </div>
 </div>
 
 <div class="screen hidden" id="pause"><h2>PAUZE</h2><div class="row" style="margin-top:20px"><button class="btn p" id="resume">▶ Doorgaan</button><button class="btn" id="quit">Menu</button></div></div>
+<div class="screen hidden" id="hist"><h2>HISTORIE</h2><div class="hs" id="histlist"></div><div class="row"><button class="btn" id="fhistbtn">FTP-geschiedenis</button><button class="btn" id="histback">← Terug</button></div></div>
+<div class="screen hidden" id="fhist"><h2>FTP-GESCHIEDENIS</h2><div class="hs" id="fhistlist"></div><div class="row"><button class="btn" id="fhistback">← Terug</button></div></div>
+<div class="screen hidden" id="main"><div class="scene bg-start"></div><h1>WANTED<br>RIDE</h1><div class="sub">KIES EEN SPEL</div><div class="cards"><div class="gcard" id="cFtp"><h3>FTP TEST</h3><p>Ontdek hoeveel vermogen jij in huis hebt. Test jezelf en bepaal je FTP.</p><span class="btn p">Spel starten</span></div><div class="gcard c-s8" id="cS8"><h3>SPRINT 8</h3><div class="sub2s">Eight rounds. One champion.</div><p>Acht explosieve sprints. Acht kansen om jezelf te bewijzen. Versla je rivalen en word de sprintkampioen van Vice City.</p><span class="btn p">Spel starten</span></div><div class="gcard c-vl" id="cVl"><h3>VLUCHTEN</h3><div class="sub2s">Run. Ride. Survive.</div><p>Je bent op de vlucht. De politie zit achter je aan. Houd je vermogen op peil en probeer zo lang mogelijk uit hun handen te blijven.</p><span class="btn p">Spel starten</span></div></div></div>
+<div class="screen hidden" id="s8"><div class="scene bg-start"></div><h2>SPRINT 8</h2><div class="sub2s">Eight rounds. One champion.</div><div class="card" style="max-width:560px;text-align:left;font-size:12px;line-height:1.6">Welkom in Vice City. Hier draait alles om snelheid, kracht en reputatie. Acht rondes lang neem je het op tegen de beste sprinters van de stad. Je krijgt steeds dertig seconden om alles te geven. Daarna moet je herstellen voordat de volgende ronde begint.</div><div class="lbl">FTP (WATT)</div><div class="row"><input type="number" id="s8ftp" min="50" max="600" step="1"></div><div class="lbl">MOEILIJKHEID</div><div class="row"><button class="btn s8dd" data-k="rustig">Rustig</button><button class="btn s8dd" data-k="normaal">Normaal</button><button class="btn s8dd" data-k="uitdagend">Uitdagend</button></div><div class="lbl">MODUS</div><div class="row"><button class="btn s8m" data-m="sim">SIM</button><button class="btn s8m" data-m="erg">ERG</button></div>
+  <div class="card" id="s8sum" style="max-width:560px;font-size:12px;line-height:1.6"></div><div class="row"><button class="btn p" id="s8start">▶ Start Sprint 8</button><button class="btn" id="s8back">← Terug</button></div></div>
+<div class="screen hidden" id="s8res"><div class="scene bg-start"></div><h2 id="s8title">RESULTAAT</h2><div class="card" id="s8list" style="max-width:560px;text-align:left;font-size:12px;line-height:1.7"></div><div class="row"><button class="btn p" id="s8again">↻ Opnieuw</button><button class="btn" id="s8menu">Hoofdmenu</button></div></div>
+<div id="s8prep" class="hidden" style="position:fixed;left:50%;top:30vh;transform:translateX(-50%);z-index:6;background:rgba(10,0,20,.94);border:2px solid #ffe066;box-shadow:0 0 18px rgba(255,224,102,.45);padding:12px 18px;text-align:center;min-width:240px;pointer-events:none"><div id="s8pt" style="font-family:Bungee,system-ui;color:#ffe066;font-size:clamp(16px,4vw,24px)"></div><div id="s8pd" style="font-size:13px;line-height:1.8;color:#ffd6ee;margin-top:4px"></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const cv=$('c'),g=cv.getContext('2d');
@@ -232,7 +286,11 @@ function loadFTP(){try{return +localStorage.getItem('wanted_ride_ftp')||250}catc
 function saveFTP(v){try{localStorage.setItem('wanted_ride_ftp',String(v))}catch(e){}}
 let FTP=loadFTP();
 
-let dur=180,ftDur=1200;
+let dur=0,ftDur=1200,PDUR=900,DIFF='normaal';
+const DIF={rustig:[60,105],normaal:[65,120],uitdagend:[70,130]};
+function pStep(){return PDUR/12}
+function loadSet(){try{const s=JSON.parse(localStorage.getItem('wanted_ride_set')||'{}');if(s.pdur>0)PDUR=s.pdur;if(DIF[s.diff])DIFF=s.diff}catch(e){}}
+function saveSet(){try{localStorage.setItem('wanted_ride_set',JSON.stringify({pdur:PDUR,diff:DIFF}))}catch(e){}}
 const S={power:0,cad:0,gap:70,stars:0,stepT:0,decT:0,dist:0,score:0,road:0,t:0,running:false,live:false,
   timeLeft:0,sprint:0,reliefT:0,boomT:0,tierMsgT:0,msgT:0,msgTxt:'',streak:0,prevZone:false,slowCd:0,prevZoneT:0};
 const FT={on:false,t:0,sum:0,n:0,pts:[],ns:0};
@@ -277,6 +335,7 @@ function audioFrame(c){
   const pf=Math.min(1,S.power/FTP/1.2),cf=Math.min(1,S.cad/100);
   MI=FT.on?.5*cf+.5*pf:((S.running&&S.phase==='chase')?.4*closeness()+.3*pf+.3*cf:0);
   mb().gain.setTargetAtTime(S.phase==='warm'?.6:1,now,.5);
+  if(S8.on)MI=S8.ph==='sprint'?Math.min(1,.85+.15*Math.min(1,S.power/Math.max(1,s8target()))):(S8.ph==='rest'?.25:.1);
   const on=S.running;
   ENG.frequency.setTargetAtTime(45+S.power*.35,now,.1);
   ENGG.gain.setTargetAtTime(on?.03+Math.min(.07,S.power/5000):0,now,.1);
@@ -304,7 +363,7 @@ function addLine(k,text){
   d.className='ln '+k;
   d.textContent=(k==='p'?'📻 ':'')+text;
   box.appendChild(d);
-  while(box.children.length>3)box.removeChild(box.firstChild);
+  while(box.children.length>(S8.on?1:2))box.removeChild(box.firstChild);
 }
 function chatter(){
   const c=closeness(),pool=[];
@@ -322,7 +381,7 @@ function warmUpdate(dt){
   S.road+=dt*(.4+S.cad/60)*(S.cad>0?1:.2);
   while(EVQ.length&&EVQ[0].t<=S.warmT){const e=EVQ.shift();addLine(e.k,e.x)}
   if(S.warmT>=60){
-    S.phase='chase';S.stapT=15;S.chatT=18;S.stap=1;S.stars=1;S.ergW=undefined;if(ergOn()){ctrlWrite([0x07]);ergSend()}
+    S.phase='chase';S.stapT=pStep();S.chatT=18;S.stap=1;S.stars=0;S.chaseT=0;S.ergW=undefined;if(ergOn()){ctrlWrite([0x07]);ergSend()}
     addLine('p','Verdachte in beeld. Hij zit nog steeds op een wielrenfiets. Ik zet de achtervolging in!');
     S.msgTxt='🚨 ACHTERVOLGING!';S.msgT=3;
   }
@@ -356,15 +415,377 @@ function lead(t,f,v){const o=AC.createOscillator(),gn=AC.createGain();o.type='sq
 
 function ergOn(){return ERGPREF&&!!ctrl&&S.phase==='chase'&&S.running&&!FT.on}
 function doelOn(){return S.phase==='chase'&&S.running&&!FT.on&&!ergOn()}
-function ergTarget(){return Math.round(FTP*(0.4+0.06*S.stap)*(S.nitroT>0?.8:1)*hillK())}
+function ergTarget(){return Math.round(FTP*(DIF[DIFF][0]+(S.stap-1)/11*(DIF[DIFF][1]-DIF[DIFF][0]))/100*(S.nitroT>0?.8:1)*hillK())}
 function ergSend(){
   if(!ergOn())return;
   const w=ergTarget();
   if(w!==S.ergW&&(S.ergW===undefined||S.t-S.ergT>=1)){S.ergW=w;S.ergT=S.t;setTarget(w)}
 }
 
-function gearRatio(){return 0.9+0.13*(S.gear||6)}
-function gearShift(d){S.gear=Math.max(1,Math.min(12,(S.gear||6)+d))}
+function gearRatio(){return 0.9+0.07*(S.gear||6)}
+function gearShift(d){S.gear=Math.max(1,Math.min(24,(S.gear||6)+d))}
+
+/* ---------- Modus, SIM-besturing en geschiedenis ---------- */
+function syncSel(){
+  document.querySelectorAll('.dbtn').forEach(x=>x.classList.toggle('sel',+x.dataset.d*60===PDUR));
+  document.querySelectorAll('.ddbtn').forEach(x=>x.classList.toggle('sel',x.dataset.k===DIFF));
+  const m=Math.round(PDUR/60);$('pcustom').value=[8,10,15,20,30].includes(m)?'':m;
+}
+function setMode(erg){
+  ERGPREF=erg;S.ergW=undefined;S.simW=undefined;S.simStarted=false;
+  if(ctrl){ctrlWrite([0x08,0x01]);if(S.running&&S.phase==='chase')ctrlWrite([0x07])}
+  updateModeUI();
+}
+function updateModeUI(){$('ergbtn').textContent=ERGPREF?'Modus: ERG (aanbevolen)':'Modus: SIM'}
+function simOn(){return !!ctrl&&!ERGPREF&&S.phase==='chase'&&S.running&&!FT.on}
+function simGrade(){return Math.max(-10,Math.min(15,4*Math.sin(S.dist/160)+((S.gear||12)-12)*.35))}
+function simSend(){
+  if(!simOn())return;
+  if(!S.simStarted){ctrlWrite([0x07]);S.simStarted=true}
+  const g=simGrade();
+  if(S.simW===undefined||(Math.abs(g-S.simW)>=.3&&S.t-S.simT>=1)){
+    S.simW=g;S.simT=S.t;const v=Math.round(g*100);
+    ctrlWrite([0x11,0,0,v&255,(v>>8)&255,0x33,0x33]);
+  }
+}
+function loadJ(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}}
+function saveJ(k,a){try{localStorage.setItem(k,JSON.stringify(a))}catch(e){}}
+function addHist(busted){
+  const a=loadJ('wanted_ride_hist');
+  a.unshift({d:new Date().toLocaleString('nl-NL'),mode:!ctrl?'Doel (geen trainer)':(ERGPREF?'ERG':'SIM'),end:busted?'BUSTED':'ONTSNAPT',score:Math.round(S.score),dist:Math.round(S.dist),maxW:Math.round(S.maxW||0),maxS:S.maxS||0,gear:S.gear||6,dur:dur});
+  saveJ('wanted_ride_hist',a.slice(0,50));
+}
+function addFTPH(v){
+  const a=loadJ('wanted_ride_ftph');
+  a.unshift({d:new Date().toLocaleString('nl-NL'),last:RT.last,ftp:v});
+  saveJ('wanted_ride_ftph',a.slice(0,50));
+}
+function renderList(el,arr,f){el.innerHTML=arr.length?arr.map(e=>`<div class="card" style="margin-bottom:8px;text-align:left">${f(e)}</div>`).join(''):'Nog geen gegevens'}
+function showHist(){renderList($('histlist'),loadJ('wanted_ride_hist'),e=>`${e.d} · ${e.mode} · ${e.end}<br>Score ${e.score} · ${e.dist} m · max ${e.maxW} W · max ${e.maxS} ster · gear ${e.gear} · ${e.dur?fmt(e.dur)+' rondetijd':'eindeloos'}`);setView('hist')}
+function showFHist(){renderList($('fhistlist'),loadJ('wanted_ride_ftph'),e=>`${e.d} · ERG-ramp<br>Laatste stap ${e.last} W → FTP ${e.ftp} W`);setView('fhist')}
+
+/* ---------- Sprint 8 (aparte spelmodule, ERG) ---------- */
+const S8LIN=(a,b)=>Array.from({length:8},(_,i)=>Math.round(a+(b-a)*i/7));
+const S8DIF={rustig:S8LIN(130,150),normaal:S8LIN(150,185),uitdagend:S8LIN(185,265)};
+const S8CFG={sprint:30,rest:90,warm:150,cool:150,restPct:50,wAvg:1,bonus:50,wPeak:10};
+const S8NAME={rico:'Rico Vance',maya:'Maya Cruz',dante:'Dante Knox',jax:'Jax Miller',speler:'Jij'};
+const S8TOT=1170;
+const S8WARM=[{t:2,k:'maya',x:'Daar ben je eindelijk. Ik hoop dat je niet alleen goed bent in praten.'},{t:14,k:'speler',x:'Je zei dat hier iets te winnen viel.'},{t:26,k:'maya',x:'Dat klopt. Maar in Vice City win je niet zomaar respect. Dat moet je verdienen.'},{t:42,k:'rico',x:'Dames en heren! Welkom bij The Eight Rounds!'},{t:54,k:'rico',x:'Vandaag krijgen acht rijders de kans om hun naam in de geschiedenis van Vice City te schrijven.'},{t:70,k:'rico',x:'Acht sprints. Geen excuses. Geen tweede kansen.'},{t:86,k:'dante',x:'Wie heeft deze nieuweling binnengelaten?'},{t:98,k:'dante',x:'Je weet toch dat dit geen recreatief fietstochtje is?'},{t:110,k:'maya',x:'Maak je geen zorgen. Hij praat minder dan jij, maar rijdt waarschijnlijk harder.'},{t:124,k:'jax',x:'Dit wordt een avond om niet te vergeten!'},{t:138,k:'jax',x:'De lichten staan aan, het publiek is er klaar voor en de acht deelnemers staan aan de start!'}];
+const S8DL={1:[{t:3,k:'jax',x:'Oke! Dat was een binnenkomer! Onze nieuwkomer laat meteen zien dat hij niet voor de gezelligheid is gekomen!'},{t:40,k:'dante',x:'Geniet er maar van. De echte rondes moeten nog beginnen.'}],3:[{t:3,k:'maya',x:'Goed bezig. Blijf rustig tijdens het herstel. Je hebt nog vijf rondes te gaan.'},{t:45,k:'rico',x:'Ik begin te begrijpen waarom Maya je heeft meegenomen.'}],5:[{t:3,k:'dante',x:'Dit wordt geen makkelijke avond voor je. Ik ben nog niet eens op mijn maximum.'},{t:45,k:'jax',x:'De spanning stijgt! Nog drie rondes te gaan!'}],7:[{t:3,k:'rico',x:'Dit is het moment. Acht rondes lang heb je laten zien wat je kunt.'},{t:35,k:'maya',x:'Laat ze zien wie hier de sterkste is.'},{t:65,k:'jax',x:'VICE CITY! ZIJN JULLIE ER KLAAR VOOR?'}]};
+const S8COOL=[{t:2,k:'jax',x:'Dames en heren! Wat een wedstrijd! Acht rondes vol pure power!'},{t:40,k:'rico',x:'Ik moet toegeven... ik had niet verwacht dat je zo ver zou komen.'},{t:78,k:'dante',x:'Dit is nog niet voorbij. Volgende keer pak ik je.'},{t:100,k:'maya',x:'Dat zegt hij iedere keer. Wen er maar aan.'},{t:118,k:'rico',x:'Je hebt je naam gevestigd in Vice City.'},{t:132,k:'jax',x:'VICE CITY HEEFT EEN NIEUWE KAMPIOEN!'}];
+const S8={on:false,diff:'normaal',ph:'warm',t:0,pt:0,sprint:0,cur:null,res:[],score:0};
+let S8Q=[];
+function s8target(){const p=S8.ph==='sprint'?S8DIF[S8.diff][S8.sprint-1]:S8CFG.restPct;return Math.round(FTP*p/100)}
+function s8sendT(){if(ctrl)setTarget(s8target())}
+function s8begin(n){S8.sprint=n;S8.ph='sprint';S8.t=S8CFG.sprint;S8.pt=0;S8.cur={sum:0,n:0,peak:0};S8Q=[];s8sendT()}
+function s8next(){
+  const ph=S8.ph;
+  if(ph==='warm'){s8begin(1);return}
+  if(ph==='sprint'){
+    const c=S8.cur,avg=c.n?c.sum/c.n:0,tg=s8target();
+    const sc=Math.round(avg/FTP*100*S8CFG.wAvg+(avg>=tg?S8CFG.bonus:0)+c.peak/FTP*S8CFG.wPeak);
+    S8.res.push({n:S8.sprint,avg:Math.round(avg),peak:Math.round(c.peak),tg,score:sc});
+    S8.score+=sc;S8.cur=null;
+    if(S8.sprint<8){S8.ph='rest';S8.t=S8CFG.rest;S8.pt=0;S8Q=(S8DL[S8.sprint]||[]).slice()}
+    else{S8.ph='cool';S8.t=S8CFG.cool;S8.pt=0;S8Q=S8COOL.slice()}
+    s8sendT();return;
+  }
+  if(ph==='rest'){s8begin(S8.sprint+1);return}
+  if(ph==='cool'){s8end()}
+}
+function s8update(dt){
+  if(S.paused)return;
+  S.t+=dt;S.road+=dt*.8;S.gap=70;S.stars=0;S8.el=(S8.el||0)+dt;
+  S8.t-=dt;S8.pt+=dt;
+  while(S8Q.length&&S8Q[0].t<=S8.pt){const e=S8Q.shift();addLine(e.k,S8NAME[e.k]+': '+e.x)}
+  if(S8.ph==='sprint'&&S8.cur){S8.cur.sum+=S.power*dt;S8.cur.n+=dt;if(S.power>S8.cur.peak)S8.cur.peak=S.power}
+  if(S8.t<=0)s8next();
+}
+function s8hud(){
+  const ph=S8.ph,lbl={warm:'WARMING-UP',sprint:'SPRINT',rest:'HERSTEL',cool:'COOLING-DOWN'}[ph]||'';
+  $('stars').textContent=ph==='warm'?'WARMING-UP':(ph==='cool'?'COOLDOWN':'RONDE '+S8.sprint+'/8');
+  $('wlabel').textContent=lbl;
+  $('time').textContent=fmt(S8.t);$('tlbl').textContent='FASE';
+  $('score').textContent=Math.round(S8.score);
+  $('pw').textContent=Math.round(S.power)+' / '+s8target();
+  $('pct').textContent=Math.round(S.power/FTP*100);$('ftpv').textContent='('+FTP+' W)';
+  $('cd').textContent=Math.round(S.cad);
+  $('gap').style.width='0%';
+  $('s8mark').style.left=((S8.el||0)/S8TOT*100)+'%';
+  $('spr').style.width=ph==='sprint'?((S8CFG.sprint-S8.t)/S8CFG.sprint*100)+'%':'0%';
+  const c=S8.cur;
+  $('sub').textContent=ph==='sprint'&&c?'PIEK '+Math.round(c.peak)+' W · GEM '+Math.round(c.n?c.sum/c.n:0)+' W':(S8.res.length?'LAATSTE RONDE: '+S8.res[S8.res.length-1].score+' PT':'');
+  if(ph==='sprint'&&S8.pt<3)setMsg(['3','2','1'][Math.floor(S8.pt)],'#ff2e97');
+  else if(ph==='sprint')setMsg('DOEL: '+s8target()+' W','#ffe066');
+  else if(ph==='rest')setMsg('HERSTEL · VOLGENDE SPRINT OVER '+Math.ceil(S8.t)+' s','#7CFF6B');
+  else setMsg(lbl,'#7CFF6B');
+}
+function s8Start(){
+  initAudio();
+  Object.assign(S8,{on:true,ph:'warm',t:S8CFG.warm,pt:0,el:0,sprint:0,cur:null,res:[],score:0});
+  S8Q=S8WARM.slice();
+  S.running=true;S.paused=false;S.gap=70;S.stars=0;
+  if(ctrl)ctrlWrite([0x07]);
+  s8sendT();
+  $('story').innerHTML='';
+  buildS8Bar();
+  document.body.classList.add('s8');
+  setView('game');
+}
+function s8end(){
+  S8.on=false;S.running=false;
+  ctrlWrite([0x08,0x01]);musicStop();document.body.classList.remove('s8');
+  const R=S8.res,total=Math.round(S8.score);
+  const avgAll=R.length?Math.round(R.reduce((a,r)=>a+r.avg,0)/R.length):0;
+  const peakAll=R.length?Math.max(...R.map(r=>r.peak)):0;
+  const best=R.reduce((a,r)=>(!a||r.score>a.score)?r:a,null),worst=R.reduce((a,r)=>(!a||r.score<a.score)?r:a,null);
+  const title=total<600?'Rookie':total<1000?'Contender':total<1400?'Street Racer':total<1800?'Sprint Specialist':'Vice City Champion';
+  $('s8title').textContent=title;
+  $('s8list').innerHTML='Totale score: <b>'+total+'</b> · gem. sprintvermogen '+avgAll+' W · piek '+peakAll+' W<br>'+(best?'Beste ronde: '+best.n+' ('+best.score+' pt) · minst sterke: '+worst.n+' ('+worst.score+' pt)<br>':'')+R.map(r=>'Ronde '+r.n+': '+r.avg+' W gem · '+r.peak+' W piek · doel '+r.tg+' W · '+r.score+' pt').join('<br>');
+  setView('s8res');
+}
+const S8CROWD=[['👷',''],['🧑','‍🎓'],['🧑','‍💼'],['🧑','‍🏫'],['🤸',''],['🧘','']];
+const S8SKIN=['','🏻','🏼','🏽','🏾','🏿'];
+function buildS8Bar(){
+  const b=$('s8bar');b.innerHTML='';
+  const seq=[['s8w',S8CFG.warm]];
+  for(let i=1;i<=8;i++){seq.push(['s8s',S8CFG.sprint]);if(i<8)seq.push(['s8r',S8CFG.rest])}
+  seq.push(['s8c',S8CFG.cool]);
+  seq.forEach(([c,d])=>{const e=document.createElement('div');e.className='s8seg '+c;e.style.flex=d;b.appendChild(e)});
+  const m=document.createElement('div');m.className='s8mark';m.id='s8mark';b.appendChild(m);
+}
+function s8draw(){
+  const t=S.t,ph=S8.ph,cheer=ph==='sprint'?1:(ph==='rest'?.3:.1);
+  g.clearRect(0,0,w,h);
+  const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#0a0016');bg.addColorStop(.5,'#2a0a3a');bg.addColorStop(1,'#120020');
+  g.fillStyle=bg;g.fillRect(0,0,w,h);
+  for(let k=0;k<2;k++){const ex=w/2+Math.sin(t*.7+k*3)*w*.4;g.fillStyle=k?'rgba(0,240,255,.10)':'rgba(255,46,151,.10)';g.beginPath();g.moveTo(k?w:0,0);g.lineTo(ex-w*.08,h*.7);g.lineTo(ex+w*.08,h*.7);g.closePath();g.fill()}
+  g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=2;for(let i=0;i<8;i++){g.beginPath();g.moveTo(w*i/7,0);g.lineTo(w*i/7,h*.3);g.stroke()}
+  const fs=Math.max(14,Math.min(w/15,h/12));
+  g.font=Math.round(fs)+'px Bungee, sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.shadowColor='#ff2e97';g.shadowBlur=18;g.fillStyle='#ff8ad0';g.fillText('THE EIGHT ROUNDS',w/2,h*.08);g.shadowBlur=0;
+  const es=Math.max(16,Math.min(w/16,h/12));
+  g.font=Math.round(es)+'px serif';g.textBaseline='bottom';
+  for(let r=0;r<3;r++){const y=h*(.24+.08*r);for(let i=0;i<Math.ceil(w/es)+1;i++){const x=i*es+(r%2)*es/2;const p=S8CROWD[(i*7+r*3)%S8CROWD.length];const sk=S8SKIN[(i*5+r)%S8SKIN.length];g.fillText(p[0]+sk+p[1],x,y+Math.sin(t*(3+cheer*6)+i*.7+r)*es*.12*(.4+cheer))}}
+  const ty=h*.6,th=h*.22;
+  g.fillStyle='#1a0b26';g.fillRect(0,ty,w,th);
+  g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=2;g.setLineDash([24,18]);g.lineDashOffset=-(S.road*40)%42;
+  for(let l=1;l<4;l++){const yy=ty+th*l/4;g.beginPath();g.moveTo(0,yy);g.lineTo(w,yy);g.stroke()}
+  g.setLineDash([]);g.lineDashOffset=0;
+  const cs=th/6;for(let i=0;i<2;i++)for(let j=0;j<6;j++){g.fillStyle=(i+j)%2?'#fff':'#000';g.fillRect(w*.04+i*cs*.6,ty+j*cs,cs*.6,cs)}
+  g.strokeStyle='#00f0ff';g.shadowColor='#00f0ff';g.shadowBlur=10;g.beginPath();g.moveTo(0,ty);g.lineTo(w,ty);g.stroke();g.shadowBlur=0;
+  const prog=ph==='sprint'?(S8CFG.sprint-S8.t)/S8CFG.sprint:0;
+  const rx=w*.2+prog*w*.45;
+  g.font=Math.round(th*.7)+'px serif';g.textAlign='center';g.textBaseline='bottom';
+  if(ph==='sprint')g.fillText('🚴🏻',rx+w*.08,ty+th*.95);
+  g.fillText('🚴🏽',rx,ty+th*.95+Math.sin(t*12)*2);
+  if(ph==='sprint'&&S8.pt<.6){g.fillStyle='rgba(255,255,255,'+(.4*(1-S8.pt/.6))+')';g.fillRect(0,0,w,h)}
+  g.font=Math.round(es)+'px serif';g.textBaseline='bottom';
+  for(let i=0;i<Math.ceil(w/es)+1;i++){const p=S8CROWD[(i*5+2)%S8CROWD.length];const sk=S8SKIN[(i*3+1)%S8SKIN.length];g.fillText(p[0]+sk+p[1],i*es,h*.99+Math.sin(t*(3+cheer*6)+i)*es*.1*(.4+cheer))}
+  const vg=g.createRadialGradient(w/2,h/2,h*.3,w/2,h/2,h*.9);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=vg;g.fillRect(0,0,w,h);
+}
+function syncS8(){
+  document.querySelectorAll('.s8dd').forEach(x=>x.classList.toggle('sel',x.dataset.k===S8.diff));
+  $('s8ftp').value=FTP;
+  $('s8sum').innerHTML='FTP '+FTP+' W · '+S8.diff+'<br>8 sprints van 30 s · 90 s herstel · 2,5 min warming-up · 2,5 min cooling-down · ERG';
+}
+
+/* ---------- Sprint 8 definitief (v5-gedrag) ---------- */
+const S8F=['😀','😃','😄','😁','😆','😊','🤩','😎','🥳','😉','😇','🤗'];
+const S8H=['🙌','👏','🙋'];
+const S8SK=['','🏻','🏼','🏽','🏾','🏿'];
+const S8RID=['🚴🏾','🚴🏻','🚴🏿','🚴🏼'];
+const S8OC=['#ff8a3d','#ffe066','#c58bff','#5dff7a','#2ee6d6','#ff4d4d'];
+const S8PREP=10;
+const s8s=()=>Math.max(.45,Math.min(1.4,Math.min(W/600,H/700)));
+const s8c=(x,a,b)=>Math.max(a,Math.min(b,x));
+function s8say(k,t){addLine(k,S8NAME[k]+': '+t)}
+function s8tgt2(){
+  const k=S8.sprint||1;
+  if(S8.ph==='sprint'||S8.ph==='prep')return Math.round(FTP*S8DIF[S8.diff||'normaal'][k-1]/100);
+  if(S8.ph==='rest'||S8.ph==='cool')return Math.round(FTP*S8CFG.restPct/100);
+  return Math.round(FTP*.57);
+}
+function s8zone(){
+  if(S8.ph==='sprint')return[95,Infinity];
+  if(S8.ph==='rest')return[75,85];
+  if(S8.ph==='cool')return[80,90];
+  return[85,95];
+}
+function s8sendT2(){if(ctrl&&S8.erg)setTarget(s8tgt2())}
+function s8simSend2(dt){
+  if(!S8.on||S8.erg||!ctrl)return;
+  if(!S8.simStarted){ctrlWrite([0x07]);S8.simStarted=true}
+  S8.simT-=dt;
+  if(S8.simT>0)return;
+  S8.simT=1;
+  const gr=Math.max(-10,Math.min(15,((S.gear||12)-12)*.35));
+  const v=Math.round(gr*100);
+  ctrlWrite([0x11,0,0,v&255,(v>>8)&255,0x33,0x33]);
+}
+function s8beginPrep(n){
+  const s=s8s();
+  S8.sprint=n;S8.ph='prep';S8.prepT=S8PREP;S8.pt=0;
+  S8.dLine=S8.D+S8PREP*s*1.6*Math.max(30,S.cad);
+  S8.oppOn=true;S8.oppExit=false;S8.off=0;S8.ox=W+160*s;
+  S8.sprintT=0;S8.sum=0;S8.peak=0;S8.prepped=true;
+  s8sendT2();
+  s8say('rico','Sprint '+n+'. Geef alles, geen excuses.');
+}
+function s8beginSprint(){
+  S8.ph='sprint';S8.t=S8CFG.sprint;S8.pt=0;S8.sprintT=0;S8.sum=0;S8.peak=0;S8.flash=1;S8.off=0;S8.prepped=false;
+  s8sendT2();
+  s8say('jax','Start! Hij is weg, trap door!');S8.dlgT=6;
+}
+function s8sprintLine(r){
+  const i=S8.tick|0,zl=s8zone()[0];
+  if(S.cad<zl)s8say('maya','Cadans omhoog! Zo kom je niet vooruit op dit tempo.');
+  else if(r>1.05){if(i%2)s8say('maya','Dat is het! Trap door, hij ziet je achter zich!');else s8say('jax','Jij pakt afstand! Blijf erop!')}
+  else if(r<.95){if(i%2)s8say('maya','Druk erop! Je hebt het in je.');else s8say('dante','Hij wordt harder... je hebt het niet meer in huis, nieuwkomer.')}
+  else s8say('jax','Strak tempo. Blijf zo!');
+}
+function s8endSprint(){
+  const avg=S8.sum/Math.max(.001,S8.sprintT),tg=s8tgt2(),r=avg/tg;
+  const scr=Math.round(avg/FTP*100*S8CFG.wAvg+(avg>=tg?S8CFG.bonus:0)+S8.peak/FTP*S8CFG.wPeak);
+  S8.res.push({n:S8.sprint,avg:Math.round(avg),peak:Math.round(S8.peak),tg:tg,score:scr});
+  S8.score+=scr;
+  S8.oppExit=true;S8.exitDir=S8.off>=0?1:-1;S8.flash=0;
+  S8.prepped=false;
+  if(S8.sprint<8){S8.ph='rest';S8.t=S8CFG.rest;S8.pt=0;S8Q=(S8DL[S8.sprint]||[]).slice()}
+  else{S8.ph='cool';S8.t=S8CFG.cool;S8.pt=0;S8Q=S8COOL.slice()}
+  s8sendT2();
+  if(r>=1)s8say('jax','Sprint '+S8.sprint+' binnen! Dat was er één om te onthouden!');
+  else s8say('dante','Te zacht, nieuwkomer. Zo win je hier niks.');
+}
+function s8update2(dt){
+  if(!S8.on||S.paused)return;
+  const s=s8s(),fw=W*.5,c=Math.max(30,S.cad),p=S.power,ph=S8.ph;
+  S.t+=dt;S8.el+=dt;S8.pt+=dt;S8.tick+=dt;
+  while(S8Q.length&&S8Q[0].t<=S8.pt){const e=S8Q.shift();addLine(e.k,S8NAME[e.k]+': '+e.x)}
+  S8.v=s*(ph==='sprint'?6.5:1.6)*c*(S8.erg?1:gearRatio());
+  S8.D+=S8.v*dt;
+  if(ph==='warm'||ph==='rest'){
+    S8.t-=dt;
+    if(!S8.prepped&&S8.t<=S8PREP)s8beginPrep(ph==='warm'?1:S8.sprint+1);
+  }else if(ph==='prep'){
+    S8.prepT-=dt;
+    if(S8.D>=S8.dLine)s8beginSprint();
+  }else if(ph==='sprint'){
+    S8.t-=dt;S8.sprintT+=dt;S8.sum+=p*dt;S8.peak=Math.max(S8.peak,p);
+    S8.r=p/s8tgt2();
+    const dz=Math.abs(S8.r-1)<.02?0:S8.r-1;
+    S8.off+=dz*500*s*dt;
+    S8.dlgT-=dt;if(S8.dlgT<=0){s8sprintLine(S8.r);S8.dlgT=6}
+    if(S8.t<=0)s8endSprint();
+  }else if(ph==='cool'){
+    S8.t-=dt;
+    if(S8.t<=0){s8end();return}
+  }
+  if(S8.ph==='sprint')S8.dEnd=S8.D+Math.max(0,S8CFG.sprint-S8.sprintT)*S8.v;
+  if(ph==='warm'||ph==='cool')S8.sx+=700*s*dt;else S8.sx+=(fw-S8.sx)*Math.min(1,dt*4);
+  if(S8.oppOn){
+    if(S8.oppExit){S8.ox+=900*s*S8.exitDir*dt;if(S8.ox>W+120*s||S8.ox<-120*s)S8.oppOn=false}
+    else S8.ox+=(fw+S8.off-S8.ox)*Math.min(1,dt*8);
+  }
+  S8.flash=Math.max(0,(S8.flash||0)-dt*2);
+  S8.alarm=(S8.alarm||0)+((S8.ph==='sprint'?1:0)-(S8.alarm||0))*Math.min(1,dt*4);
+  s8simSend2(dt);
+}
+function s8finish(x,y,hh,s){
+  const cw=16*s,rows=6,rh=hh/rows;
+  for(let j=0;j<rows;j++)for(let i=0;i<2;i++){g.fillStyle=(i+j)%2?'#fff':'#000';g.fillRect(x+i*cw/2,y+j*rh,cw/2,rh)}
+  g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1;g.strokeRect(x,y,cw,hh);
+}
+function s8rider(x,yw,face,col,s){
+  g.font=Math.round(64*s)+'px serif';g.textAlign='center';g.textBaseline='bottom';
+  g.shadowColor=col;g.shadowBlur=20;g.fillText(face,x,yw+6*s);g.shadowBlur=0;
+}
+function s8draw2(){
+  const s=s8s(),fw=W*.5;
+  const ty=H*.46,th=H*.14,yw=ty+th*.82;
+  g.clearRect(0,0,W,H);
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0a0016');bg.addColorStop(.5,'#2a0a3a');bg.addColorStop(1,'#120020');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const fs=Math.max(20,Math.min(W/18,34*s));
+  const sp=fs*1.05,N=Math.ceil(W/sp)+2,total=N*sp;
+  g.font=Math.round(fs)+'px serif';g.textAlign='center';g.textBaseline='middle';
+  const bounce=S8.ph==='sprint'?fs*.25:fs*.05;
+  for(let i=0;i<N;i++){
+    const x=((i*sp+S8.D)%total+total)%total-sp;
+    const base=(i*7)%(S8F.length+S8H.length);
+    const e=base<S8F.length?S8F[base]:S8H[base-S8F.length]+S8SK[(i*5)%S8SK.length];
+    g.fillText(e,x,ty-fs*.8+Math.sin(S.t*(S8.ph==='sprint'?5:2.5)+i*.8)*bounce);
+  }
+  g.fillStyle='#1a0b26';g.fillRect(0,ty,W,th);
+  g.strokeStyle='#00f0ff';g.lineWidth=2;g.shadowColor='#00f0ff';g.shadowBlur=10;
+  g.beginPath();g.moveTo(0,ty);g.lineTo(W,ty);g.stroke();g.shadowBlur=0;
+  const P=70*s,off=((S8.D%P)+P)%P;
+  g.fillStyle='rgba(255,255,255,.55)';
+  for(let k=1;k<3;k++){const yy=ty+th*k/3;for(let x=off-P;x<W+P;x+=P)g.fillRect(x,yy-1,P*.5,2)}
+  if(S8.ph==='prep'||S8.ph==='sprint'){const x1=fw+(S8.D-S8.dLine);if(x1>-40*s&&x1<W+40*s)s8finish(x1,ty,th,s)}
+  if(S8.ph==='sprint'){const x2=fw+(S8.D-S8.dEnd);if(x2>-40*s&&x2<W+40*s)s8finish(x2,ty,th,s)}
+  if(S8.oppOn)s8rider(S8.ox,yw,S8RID[(S8.sprint+3)%S8RID.length],S8OC[(S8.sprint+2)%S8OC.length],s);
+  if(S8.sx<W+120*s)s8rider(S8.sx,yw,S8RID[0],'#ff2e97',s);
+  if(S8.alarm>.02){
+    const a=S8.alarm;
+    for(let k=0;k<2;k++){
+      const ex=W/2+Math.sin(S.t*.7+k*3)*W*.35;
+      g.fillStyle='rgba(255,240,180,'+(.16*a)+')';
+      g.beginPath();g.moveTo(k?W:0,0);g.lineTo(ex-W*.07,ty+th);g.lineTo(ex+W*.07,ty+th);g.closePath();g.fill();
+    }
+    const on=Math.floor(S.t*4)%2;
+    for(const [x,rgb,lit] of [[0,'255,30,60',on],[W,'30,120,255',1-on]]){
+      const R=Math.max(W,H)*.7,al=.55*a*(lit?1:.25);
+      const gr=g.createRadialGradient(x,H/2,0,x,H/2,R);
+      gr.addColorStop(0,'rgba('+rgb+','+al+')');gr.addColorStop(.5,'rgba('+rgb+','+al*.35+')');gr.addColorStop(1,'rgba('+rgb+',0)');
+      g.fillStyle=gr;g.fillRect(0,0,W,H);
+    }
+  }
+  if(S8.flash>0){g.fillStyle='rgba(255,255,255,'+(.3*S8.flash)+')';g.fillRect(0,0,W,H)}
+  const vg=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.9);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');
+  g.fillStyle=vg;g.fillRect(0,0,W,H);
+}
+function s8hud2(){
+  const ph=S8.ph;
+  const lbl={warm:'WARMING-UP',prep:'SPRINT '+S8.sprint+' · START',sprint:'SPRINT '+S8.sprint,rest:'HERSTEL',cool:'COOLING-DOWN'}[ph]||'';
+  $('stars').textContent=ph==='warm'?'WARMING-UP':(ph==='cool'?'COOLDOWN':'RONDE '+S8.sprint+'/8');
+  $('wlabel').textContent=lbl;
+  $('time').textContent=fmt(ph==='prep'?S8.prepT:S8.t);
+  $('tlbl').textContent=ph==='prep'?'START OVER':'FASE';
+  $('score').textContent=Math.round(S8.score);
+  const doel=s8tgt2(),zl=s8zone()[0],p=Math.round(S.power),c=Math.round(S.cad);
+  $('pw').textContent=p+' W';$('pw').style.color=p>=doel?'#5dff7a':'#ff4d4d';
+  $('plbl').textContent='DOEL % FTP';
+  $('pct').textContent=Math.round(doel/FTP*100);$('pct').style.color='#ffe066';
+  $('ftpv').textContent='FTP '+FTP;
+  $('cd').textContent=c+' rpm';$('cd').style.color=c>=zl?'#5dff7a':'#ff4d4d';
+  $('gap').style.width='0%';
+  $('s8mark').style.left=Math.min(100,Math.max(0,S8.el/S8TOT*100))+'%';
+  $('sub').textContent=ph==='sprint'?'PIEK '+Math.round(S8.peak)+' W · GEM '+Math.round(S8.sprintT?S8.sum/S8.sprintT:0)+' W':(S8.res.length?'LAATSTE RONDE: '+S8.res[S8.res.length-1].score+' PT':'');
+  if(ph==='sprint'){if(S8.sprintT<3)setMsg(['3','2','1'][Math.floor(S8.sprintT)],'#ff2e97');else setMsg('DOEL '+doel+' W','#ffe066')}
+  else if(ph==='prep')setMsg('STARTLIJN KOMT · DOEL '+doel+' W','#ffe066');
+  else if(ph==='rest')setMsg('HERSTEL','#7CFF6B');
+  else setMsg(lbl,'#7CFF6B');
+  const pr=$('s8prep');pr.classList.toggle('hidden',ph!=='prep');
+  if(ph==='prep'){
+    $('s8pt').textContent='SPRINT '+S8.sprint+' · START OVER '+Math.max(0,Math.ceil(S8.prepT))+' s';
+    $('s8pd').innerHTML='Doelvermogen: <b>'+doel+' W</b> ('+Math.round(doel/FTP*100)+'% FTP)<br>Cadans: <b>95 rpm en hoger</b>';
+  }
+}
+function s8Start2(){
+  initAudio();
+  const s=s8s();
+  Object.assign(S8,{on:true,ph:'warm',t:S8CFG.warm,pt:0,el:0,sprint:0,cur:null,res:[],score:0,
+    D:0,dLine:0,dEnd:0,v:0,sprintT:0,sum:0,peak:0,off:0,prepT:0,prepped:false,flash:0,alarm:0,r:1,dlgT:0,tick:0,
+    sx:W+200*s,ox:W+200*s,oppOn:false,oppExit:false,exitDir:1,simStarted:false,simT:0,
+    erg:S8.mode==='erg'});
+  S8Q=S8WARM.slice();
+  S.running=true;S.paused=false;S.gap=70;S.stars=0;
+  document.body.classList.add('s8');document.body.classList.toggle('erg',S8.erg);
+  if(S8.erg&&ctrl)ctrlWrite([0x07]);
+  buildS8Bar();$('story').innerHTML='';musicStart();setView('game');
+}
 
 /* ---------- Highscores ---------- */
 function loadHS(){try{return JSON.parse(localStorage.getItem('wanted_ride_hs')||'{}')}catch(e){return {}}}
@@ -376,6 +797,7 @@ function addHS(){
   return all[k].findIndex(x=>x.t===id);
 }
 function renderHS(el,k,rank){
+  if(!el)return;
   const arr=loadHS()[String(k)]||[];
   el.innerHTML=arr.length?arr.map((r,i)=>`<div class="${i===rank?'hit':''}">${i+1}. ${r.s} pt · ${r.d} m</div>`).join(''):'Nog geen scores voor deze duur';
 }
@@ -398,7 +820,7 @@ function update(dt){
 
   // Afstand: cadans
   if(inZone)S.gap+=dt*6;
-  else if(c>105)S.gap+=dt*2;
+  else if(c>105)S.gap+=dt*(c>115?4:2);
   else if(c<70)S.gap-=dt*(70-c)*.35;
   else S.gap-=dt;
   S.gap=Math.min(100,S.gap);
@@ -441,8 +863,11 @@ function update(dt){
     if(S.blockCd<=0){S.block={phase:'approach',b:60,t:0,pass:0};S.blockCd=25+Math.random()*10;S.msgTxt='🚧 WEGVERSPERRING! Trap 100+ rpm';S.msgT=3}
   }
   S.stapT-=dt;
-  if(S.stapT<=0){S.stap=Math.min(10,S.stap+1);if(S.stap%2===1&&S.stars<5)S.stars++;S.stapT=50;addLine('p','Verdachte versnelt! Hij trapt harder: het vermogen moet omhoog.');S.msgTxt='⬆ NIEUWE VERMOGENSTAP';S.msgT=3}
-  if(ergOn())ergSend();
+  if(S.stapT<=0){if(S.stap<12){S.stap++;if(S.stap%2===0&&S.stars<6)S.stars++}S.stapT=S.stap<12?pStep():1e9;addLine('p','Verdachte versnelt! Hij trapt harder: het vermogen moet omhoog.');S.msgTxt='⬆ NIEUWE VERMOGENSTAP';S.msgT=3}
+  if(ergOn())ergSend();else if(simOn())simSend();
+  S.maxW=Math.max(S.maxW||0,S.power);S.maxS=Math.max(S.maxS||0,S.stars);
+  if(S.power>ergTarget()*1.2){S.overT=(S.overT||0)+dt;if(S.overT>=8){S.overT=0;if(S.stars>0)S.stars--;S.gap+=20;addLine('p','Je levert veel te veel! Ze verliezen je spoor even...')}}else S.overT=0;
+
   if(doelOn()&&doelCheck(S.doel,ergTarget(),dt)){S.gap-=20;addLine('p','Verdachte gaat je te snel af! Haal het doel: trap harder!');S.msgTxt='⚠ DOEL GEMIST: afstand verloren';S.msgT=3}
   S.chatT-=dt;
   if(S.chatT<=0){S.chatT=18+Math.random()*10;chatter()}
@@ -451,7 +876,7 @@ function update(dt){
   if(S.tierMsgT>0)S.tierMsgT-=dt;
   if(S.msgT>0)S.msgT-=dt;
 
-  if(dur){S.timeLeft-=dt;if(S.timeLeft<=0){finish(false);return}}
+  S.chaseT=(S.chaseT||0)+dt;
   if(S.gap<=0)finish(true);
 }
 
@@ -478,7 +903,7 @@ function finish(busted){
   S.running=false;
   if(busted){SFX.bust();addLine('p','Verdachte gepakt. Einde achtervolging. Unit 912 neemt het over.')}else{SFX.escape();addLine('p','Verdachte is ontsnapt... ik herhaal, ontsnapt!')}
   musicStop();ctrlWrite([0x08,0x01]);
-  const rank=addHS();
+  const rank=addHS();addHist(busted);
   $('endTitle').textContent=busted?'BUSTED':'ONTSNAPT!';
   $('endTitle').className='big '+(busted?'bust':'ok');
   $('es').textContent=Math.round(S.score)+' pt · '+Math.round(S.dist)+' m · '+S.stars+' ster(ren)';
@@ -490,11 +915,11 @@ function finish(busted){
 
 function start(){
   initAudio();
-  Object.assign(S,{gap:70,stars:0,stepT:0,decT:0,dist:0,score:0,running:true,timeLeft:dur,sprint:0,reliefT:0,boomT:0,tierMsgT:0,msgT:0,streak:0,prevZone:false,slowCd:0,nitroT:0,block:null,blockCd:20,puCharge:0,pu:null,paused:false,phase:'warm',warmT:0,stapT:50,demand:0,tgt:0,chatT:20,doel:{under:0,cd:0}});
-  $('pause').classList.add('hidden');setView('game');$('story').innerHTML='';EVQ=EVENTS.map(e=>({...e}));musicStart();
+  Object.assign(S,{gap:70,stars:0,stepT:0,decT:0,dist:0,score:0,running:true,timeLeft:dur,sprint:0,reliefT:0,boomT:0,tierMsgT:0,msgT:0,streak:0,prevZone:false,slowCd:0,nitroT:0,block:null,blockCd:20,puCharge:0,pu:null,paused:false,phase:'warm',warmT:0,stapT:50,demand:0,tgt:0,chatT:20,doel:{under:0,cd:0},maxW:0,maxS:0,overT:0,escT:0,simStarted:false});
+  setView('game');$('story').innerHTML='';EVQ=EVENTS.map(e=>({...e}));musicStart();
 }
 function menu(){
-  S.running=false;FT.on=false;musicStop();ctrlWrite([0x08,0x01]);$('story').innerHTML='';
+  S8.on=false;S.running=false;FT.on=false;musicStop();document.body.classList.remove('s8');ctrlWrite([0x08,0x01]);$('story').innerHTML='';
   setView('menu');
   renderHS($('hs-start'),dur,-1);
 }
@@ -528,7 +953,7 @@ function ftpEnd(save){
   $('fstart').classList.remove('hidden');$('fstop').classList.add('hidden');
   if(save&&FT.n>0&&(!isRamp||RT.last>0)){
     const v=isRamp?Math.round(RT.last*.75):Math.round(FT.sum/FT.n*.95);
-    SFX.escape();
+    SFX.escape();addFTPH(v);
     $('ftpres').textContent='Gemeten FTP: '+v+' W · vul dit zelf in op het startscherm';
   }else{
     $('ftpres').textContent='Test afgebroken, FTP niet gewijzigd';
@@ -540,10 +965,9 @@ document.querySelectorAll('.fdbtn').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.fdbtn').forEach(x=>x.classList.toggle('sel',x===b));
   FT.t=0;FT.sum=0;FT.n=0;updateFTPUI();
 });
-$('fstart').onclick=()=>{RAMP=false;ftpStart()};
-$('framp').onclick=()=>{RAMP=true;ftpStart()};
+$('fstart').onclick=()=>{if(!ctrl){$('ftpres').textContent='Verbind eerst je trainer: de FTP-test werkt alleen met ERG.';return}RAMP=true;ftpStart()};
 $('fstop').onclick=()=>ftpEnd(false);
-$('fback').onclick=menu;
+$('fback').onclick=()=>setView('main');
 $('ftpbtn').onclick=ftpShow;
 
 /* ---------- Tekenen ---------- */
@@ -567,6 +991,7 @@ function sirens(c,t){
 }
 
 function draw(){
+  if(S8.on){s8draw2();return}
   g.clearRect(0,0,w,h);
   const hz=h*.5,gy=h*.68,s=Math.max(.45,Math.min(w/900,h/600)),px=w*.3,t=S.t;
   const stars=FT.on?0:S.stars;
@@ -640,20 +1065,23 @@ function draw(){
 /* ---------- HUD ---------- */
 function setMsg(t,c){const m=$('msg');m.textContent=t;m.style.color=c;m.style.textShadow=`0 0 12px ${c}`}
 function hud(){
+  if(!S8.on){$('plbl').textContent='% FTP';$('pw').style.color='';$('cd').style.color='';$('pct').style.color=''}
+  if(S8.on){s8hud2();return}
   $('pw').textContent=S.phase==='chase'&&S.running?Math.round(S.power)+' / '+ergTarget():Math.round(S.power);
   $('pct').textContent=Math.round(S.power/FTP*100);
   $('ftpv').textContent='('+FTP+' W)';
   $('cd').textContent=Math.round(S.cad);
   $('score').textContent=Math.round(S.score);
-  $('time').textContent=dur?fmt(S.timeLeft):'∞';
+  $('time').textContent=S.phase==='warm'?fmt(60-S.warmT):fmt(S.chaseT||0);
+  $('tlbl').textContent=S.phase==='warm'?'WARMING-UP':'GAME';
   const n=S.stars;
   $('stars').textContent='★'.repeat(n)+'☆'.repeat(5-n);
   $('wlabel').textContent=n?'WANTED · '+['','VERKENNING','ACHTERVOLGING','ZWARE JACHT','HELIKOPTER','TANK'][n]:'ROND RIJDEN';
   $('gap').style.width=Math.max(0,S.gap)+'%';
   $('gap').style.background=S.gap<30?'#ff2222':'';
   $('spr').style.width=(S.sprint*100)+'%';
-  $('pwv').textContent=Math.round(S.power);
-  $('crv').textContent=Math.round(S.cad);
+
+
   $('gval').textContent='G '+(S.gear||6);
   $('gkmh').textContent=Math.round(S.cad*gearRatio()*.35)+' km/u';
   $('pubtn').textContent=S.pu?(S.pu==='nitro'?'⚡ NITRO (tik)':'💨 RAUCHBOM (tik)'):'⚡ lading '+Math.round((S.puCharge||0)/30*100)+'%';
@@ -668,7 +1096,7 @@ function hud(){
   if(S.tierMsgT>0){setMsg('🚨 NIEUWE EENHEID!','#ff2222');return}
   if(S.msgT>0){setMsg(S.msgTxt,'#ffe066');return}
   if(S.running&&S.phase==='warm'&&S.warmT>=46&&S.warmT<60){setMsg('🎯 DOEL: 85–105 RPM','#7CFF6B');return}
-  if(S.running&&S.phase==='chase'&&S.stapT<=10&&S.stapT>0){setMsg('⬆ VERMOGEN OMHOOG OVER '+Math.ceil(S.stapT)+' s'+(ergOn()&&(S.stap+1)%2===1&&S.stars<5?' · +1 STER':''),'#ff8a3d');return}
+  if(S.running&&S.phase==='chase'&&S.stapT<=10&&S.stapT>0){setMsg('⬆ VERMOGEN OMHOOG OVER '+Math.ceil(S.stapT)+' s'+(S.stap<12&&(S.stap+1)%2===0?' · +1 STER':''),'#ff8a3d');return}
   if(S.running&&S.phase==='chase'&&S.doel&&S.doel.cd>0){setMsg('⚠ HAAL HET DOEL: '+ergTarget()+' W · '+Math.ceil(S.doel.cd)+' s','#ff2222');return}
   if(S.running&&S.phase==='chase'&&S.stepT>0&&S.tgt>S.stars){setMsg('⭐ EXTRA STER OVER '+Math.ceil(4-S.stepT)+' s · HOU VERMOGEN','#ffe066');return}
   if(S.running){
@@ -687,6 +1115,11 @@ function setView(v){
   $('start').classList.toggle('hidden',v!=='menu');
   $('ftp').classList.toggle('hidden',v!=='ftp');
   $('end').classList.toggle('hidden',v!=='end');
+  $('hist').classList.toggle('hidden',v!=='hist');
+  $('fhist').classList.toggle('hidden',v!=='fhist');
+  $('main').classList.toggle('hidden',v!=='main');
+  $('s8').classList.toggle('hidden',v!=='s8');
+  $('s8res').classList.toggle('hidden',v!=='s8res');
 }
 
 /* ---------- FTP-grafiek: vermogen met sterdrempels ---------- */
@@ -723,7 +1156,7 @@ function drawChart(){
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(S.running&&!S.paused)update(dt);else S.t+=dt;
+  if(S8.on)s8update2(dt);else if(S.running&&!S.paused)update(dt);else S.t+=dt;
   if(FT.on){
     FT.t+=dt;FT.sum+=S.power*dt;FT.n+=dt;
     FT.ns-=dt;if(FT.ns<=0){FT.pts.push([FT.t,S.power]);FT.ns=.5}
@@ -785,45 +1218,60 @@ async function connectBLE(){
     ch.addEventListener('characteristicvaluechanged',e=>parseBike(e.target.value));
     await ch.startNotifications();
     try{const cp=await srv.getCharacteristic(0x2AD9);await cp.startNotifications();ctrl=cp;await ctrlWrite([0x00])}catch(e){ctrl=null;console.warn(e)}
-    S.live=true;$('sim').classList.add('hidden');
+    S.live=true;
     $('bt').textContent='✓ Verbonden met '+(d.name||'trainer')+' · trap maar!';
   }catch(e){$('bt').textContent='Verbinden mislukt: '+e.message}
 }
 
 /* ---------- Invoer & knoppen ---------- */
-$('pr').addEventListener('input',e=>S.power=+e.target.value);
-$('cr').addEventListener('input',e=>S.cad=+e.target.value);
-addEventListener('keydown',e=>{
-  if(S.live)return;
-  if(e.key==='ArrowUp')S.power=Math.min(500,S.power+10);
-  else if(e.key==='ArrowDown')S.power=Math.max(0,S.power-10);
-  else if(e.key==='ArrowRight')S.cad=Math.min(130,S.cad+2);
-  else if(e.key==='ArrowLeft')S.cad=Math.max(0,S.cad-2);
-  else return;
-  $('pr').value=S.power;$('cr').value=S.cad;e.preventDefault();
-});
+
+
+
 document.querySelectorAll('.dbtn').forEach(b=>b.onclick=()=>{
-  dur=+b.dataset.d;
+  PDUR=+b.dataset.d*60;saveSet();syncSel();
   document.querySelectorAll('.dbtn').forEach(x=>x.classList.toggle('sel',x===b));
   renderHS($('hs-start'),dur,-1);
 });
 $('ftpin').value=FTP;
-$('ftpin').onchange=e=>{const v=Math.max(50,Math.min(600,+e.target.value||250));saveFTP(v);FTP=v;e.target.value=v};
+$('ftpin').onchange=e=>{const v=Math.max(50,Math.min(600,Math.round(+e.target.value)||250));saveFTP(v);FTP=v;e.target.value=v};
 $('go').onclick=start;
 $('again').onclick=start;
 $('menu').onclick=menu;
 $('btconn').onclick=connectBLE;
-$('ergbtn').onclick=()=>{ERGPREF=!ERGPREF;$('ergbtn').textContent=ERGPREF?'ERG: AAN (aanbevolen)':'ERG: UIT (doel-modus)'};
-$('pause').onclick=togglePause;
+$('ergbtn').onclick=()=>setMode(!ERGPREF);
+
 $('resume').onclick=togglePause;
 $('quit').onclick=()=>{S.paused=false;$('pause').classList.add('hidden');menu()};
 $('pubtn').onclick=usePU;
+loadSet();
+try{const d=localStorage.getItem('wanted_ride_s8');if(d&&S8DIF[d])S8.diff=d}catch(e){}
+$('cFtp').onclick=ftpShow;
+$('cS8').onclick=()=>{syncS8();setView('s8')};
+$('cVl').onclick=menu;
+$('vlback').onclick=()=>setView('main');
+$('s8back').onclick=()=>setView('main');
+document.querySelectorAll('.s8m').forEach(b=>b.onclick=()=>{S8.mode=b.dataset.m;document.querySelectorAll('.s8m').forEach(x=>x.classList.toggle('sel',x===b))});
+$('s8start').onclick=s8Start2;
+$('s8again').onclick=s8Start2;
+$('s8menu').onclick=()=>setView('main');
+document.querySelectorAll('.s8dd').forEach(b=>b.onclick=()=>{S8.diff=b.dataset.k;try{localStorage.setItem('wanted_ride_s8',S8.diff)}catch(e){}syncS8()});
+$('s8ftp').onchange=e=>{const v=Math.max(50,Math.min(600,Math.round(+e.target.value)||250));saveFTP(v);FTP=v;$('ftpin').value=v;e.target.value=v;syncS8()};
+document.querySelectorAll('.ddbtn').forEach(b=>b.onclick=()=>{DIFF=b.dataset.k;saveSet();syncSel()});
+$('pcustom').onchange=e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=180){PDUR=v*60;saveSet()}syncSel()};
+syncSel();
 S.gear=6;
+
+$('histbtn').onclick=showHist;
+$('histback').onclick=menu;
+$('fhistbtn').onclick=showFHist;
+$('fhbtn').onclick=showFHist;
+$('fhistback').onclick=()=>setView('ftp');
+updateModeUI();
 $('gup').onclick=()=>gearShift(1);
 $('gdn').onclick=()=>gearShift(-1);
 addEventListener('keydown',e=>{if(e.key==='.')gearShift(1);if(e.key===',')gearShift(-1)});
-addEventListener('keydown',e=>{if(e.key==='p'||e.key==='Escape')togglePause();if(e.key===' '){e.preventDefault();usePU()}});
-setView('menu');
+addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();usePU()}});
+setView('main');
 renderHS($('hs-start'),dur,-1);
 </script>
 </body>
