@@ -93,11 +93,25 @@ h2{margin:0;font-family:Bungee,system-ui;font-size:clamp(28px,7vw,46px);font-sty
 #fchart{width:100%;height:150px;border:1px solid var(--teal);background:rgba(0,0,0,.6);display:block}
 .ftp-res{min-height:20px}
 .ftp-foot{margin-top:4px}
+.resgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(96vw,640px);margin-top:8px}
+.kc{background:rgba(10,0,25,.92);border:1px solid var(--teal);padding:8px 10px;text-align:left;box-shadow:0 0 10px rgba(0,240,255,.25)}
+.kc span{display:block;font-size:10px;letter-spacing:2px;color:#ffb3e0}
+.kc b{display:block;font-size:19px;color:var(--yellow);margin-top:2px}
+.kc.wide{grid-column:1/-1;font-size:13px;line-height:1.6;color:#ffd6ee;font-weight:400;width:min(96vw,640px)}
+.rc{width:min(96vw,640px);height:190px;border:1px solid var(--teal);background:rgba(0,0,0,.5);display:block}
+.rlab{font-size:10px;letter-spacing:2px;color:var(--teal);margin:10px 0 2px;width:min(96vw,640px);text-align:left}
 .sub2s{font-size:11px;letter-spacing:2px;color:var(--teal);margin:6px 0}
 .cards{display:grid;gap:12px;width:min(94vw,560px);margin-top:10px}
 .gcard{background:rgba(10,0,25,.92);border:2px solid var(--teal);box-shadow:0 0 16px rgba(0,240,255,.35);padding:12px;text-align:left;cursor:pointer}
 .gcard.c-s8{border-color:var(--pink);box-shadow:0 0 16px rgba(255,46,151,.4)}
 .gcard.c-vl{border-color:var(--orange);box-shadow:0 0 16px rgba(255,138,61,.4)}
+.gcard.c-apps{border-color:var(--green);box-shadow:0 0 16px rgba(93,255,122,.35)}
+.gcard.c-log{border-color:var(--yellow);box-shadow:0 0 16px rgba(255,224,102,.35)}
+.fsel{background:#000;color:var(--yellow);border:1px solid var(--yellow);font-family:Orbitron,system-ui,sans-serif;padding:6px;font-size:13px;min-width:220px;max-width:100%}
+.lw{max-width:640px;width:min(94vw,640px);text-align:left;margin-top:8px}
+.ltab{width:100%;border-collapse:collapse;font-size:12px}
+.ltab td{border-bottom:1px solid #333;padding:5px 4px;vertical-align:top}
+.ltab td.n{text-align:right;color:var(--yellow);white-space:nowrap}
 .gcard h3{font-family:Bungee,system-ui;font-size:22px;margin:0;color:var(--yellow)}
 .gcard p{font-size:12px;line-height:1.5;color:#ffd6ee;margin:6px 0 8px}
 .ln.rico{color:#ffd24a;border-color:#ffd24a}
@@ -177,8 +191,9 @@ body.s8 .s8bar{display:flex}
   </p>
   <div class="lbl">JOUW FTP (WATT)</div>
   <div class="row">
-    <input type="number" id="ftpin" min="50" max="600" step="1">
-    <button class="btn" id="ftpbtn">⚙ FTP test</button>
+    <input type="number" id="ftpin" class="ftpfield" min="50" max="600" step="1">
+    <button class="btn" id="ftpbtn">⚙ FTP test</button></div>
+  <div class="row"><label style="color:#ffb3e0">Gewicht <input type="number" id="wkg" min="30" max="200" step="0.1" style="width:90px"> kg</label><button class="btn" id="hrbtn">❤ Koppel hartslagmeter</button><span id="hrs" class="dim" style="color:#ffd6ee"></span>
   </div>
   <div class="lbl" style="margin-top:12px">MOEILIJKHEID</div>
   <div class="row">
@@ -191,19 +206,20 @@ body.s8 .s8bar{display:flex}
     
     
     
-    <button class="btn dbtn" data-d="8">8 min</button>
-    <button class="btn dbtn" data-d="10">10 min</button>
-    <button class="btn dbtn" data-d="15">15 min</button>
-    <button class="btn dbtn" data-d="20">20 min</button>
-    <button class="btn dbtn" data-d="30">30 min</button>
+    
+    
+    
+    
+    
     <input type="number" id="pcustom" min="1" max="180" step="1" placeholder="eigen min" style="width:120px">
   </div>
-  <div class="row"><button class="btn" id="histbtn">📊 Historie</button></div>
+  
   <div class="row">
+    <div style="width:100%;display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><label style="color:#ffb3e0">FTP (W, verplicht) <input type="number" id="vlftp" class="ftpfield" min="50" max="600" step="1" style="width:90px"></label></div>
     <button class="btn p" id="go">▶ Start</button>
     <button class="btn" id="vlback">← Hoofdmenu</button>
     <button class="btn" id="btconn">⚡ Trainer (Bluetooth)</button>
-    <button class="btn" id="ergbtn">Modus: ERG (aanbevolen)</button>
+    <button class="btn" id="ergbtn">Modus: ERG</button>
   </div>
   <div id="bt"></div>
 </div>
@@ -215,6 +231,8 @@ body.s8 .s8bar{display:flex}
   <div class="lbl">HIGHSCORES · <span id="endmode"></span></div>
   <div class="hs" id="hs-end"></div>
   <div class="row">
+    <button class="btn shareb hidden" onclick="shareAct()">📤 Deel met Strava</button>
+    <button class="btn shareb hidden" onclick="showRes()">📊 Bekijk resultaten</button>
     <button class="btn p" id="again">↻ Opnieuw</button>
     <button class="btn" id="menu">Menu</button>
   </div>
@@ -255,7 +273,10 @@ body.s8 .s8bar{display:flex}
       <button class="btn p" id="fstart">▶ Start ERG-test</button>
       
       <button class="btn" id="fstop">■ Stop</button>
-      <button class="btn" id="fhbtn">📈 Geschiedenis</button>
+      <button class="btn shareb hidden" onclick="shareAct()">📤 Deel met Strava</button>
+      <button class="btn hidden" id="useFtp" onclick="setFTP(lastFtpTest,'test');$('useFtp').classList.add('hidden')">Gebruik als FTP</button>
+      <button class="btn shareb hidden" onclick="showRes()">📊 Resultaten</button>
+      
       <button class="btn" id="fback">← Terug</button>
     </div>
   </div>
@@ -264,11 +285,39 @@ body.s8 .s8bar{display:flex}
 <div class="screen hidden" id="pause"><h2>PAUZE</h2><div class="row" style="margin-top:20px"><button class="btn p" id="resume">▶ Doorgaan</button><button class="btn" id="quit">Menu</button></div></div>
 <div class="screen hidden" id="hist"><h2>HISTORIE</h2><div class="hs" id="histlist"></div><div class="row"><button class="btn" id="fhistbtn">FTP-geschiedenis</button><button class="btn" id="histback">← Terug</button></div></div>
 <div class="screen hidden" id="fhist"><h2>FTP-GESCHIEDENIS</h2><div class="hs" id="fhistlist"></div><div class="row"><button class="btn" id="fhistback">← Terug</button></div></div>
-<div class="screen hidden" id="main"><div class="scene bg-start"></div><h1>WANTED<br>RIDE</h1><div class="sub">KIES EEN SPEL</div><div class="cards"><div class="gcard" id="cFtp"><h3>FTP TEST</h3><p>Ontdek hoeveel vermogen jij in huis hebt. Test jezelf en bepaal je FTP.</p><span class="btn p">Spel starten</span></div><div class="gcard c-s8" id="cS8"><h3>SPRINT 8</h3><div class="sub2s">Eight rounds. One champion.</div><p>Acht explosieve sprints. Acht kansen om jezelf te bewijzen. Versla je rivalen en word de sprintkampioen van Vice City.</p><span class="btn p">Spel starten</span></div><div class="gcard c-vl" id="cVl"><h3>VLUCHTEN</h3><div class="sub2s">Run. Ride. Survive.</div><p>Je bent op de vlucht. De politie zit achter je aan. Houd je vermogen op peil en probeer zo lang mogelijk uit hun handen te blijven.</p><span class="btn p">Spel starten</span></div></div></div>
-<div class="screen hidden" id="s8"><div class="scene bg-start"></div><h2>SPRINT 8</h2><div class="sub2s">Eight rounds. One champion.</div><div class="card" style="max-width:560px;text-align:left;font-size:12px;line-height:1.6">Welkom in Vice City. Hier draait alles om snelheid, kracht en reputatie. Acht rondes lang neem je het op tegen de beste sprinters van de stad. Je krijgt steeds dertig seconden om alles te geven. Daarna moet je herstellen voordat de volgende ronde begint.</div><div class="lbl">FTP (WATT)</div><div class="row"><input type="number" id="s8ftp" min="50" max="600" step="1"></div><div class="lbl">MOEILIJKHEID</div><div class="row"><button class="btn s8dd" data-k="rustig">Rustig</button><button class="btn s8dd" data-k="normaal">Normaal</button><button class="btn s8dd" data-k="uitdagend">Uitdagend</button></div><div class="lbl">MODUS</div><div class="row"><button class="btn s8m" data-m="sim">SIM</button><button class="btn s8m" data-m="erg">ERG</button></div>
+<div class="screen hidden" id="logs"><div class="scene bg-start"></div>
+  <h2>HISTORIE</h2>
+  <div class="card lw"><div class="lbl">SOORT</div>
+    <select id="lfType" class="fsel"></select>
+    <div class="lbl" style="margin-top:10px">GEGEVEN</div>
+    <select id="lfMetric" class="fsel"></select></div>
+  <canvas id="lChart" class="rc" style="margin-top:8px"></canvas>
+  <div class="card lw" id="lTable"></div>
+  <div class="row"><button class="btn" id="logClear">Wis geselecteerde soort</button><button class="btn p" id="logClearAll">Wis alle historie</button></div>
+  <div class="row"><button class="btn" id="logsBack">← Hoofdmenu</button></div></div>
+<div class="screen hidden" id="apps"><div class="scene bg-start"></div>
+  <h2>APPARATEN</h2>
+  <div class="sub2s">Eén keer instellen · daarna start je elk spel</div>
+  <div class="card" style="max-width:560px;width:min(94vw,560px)"><div class="lbl">1 · TRAINER</div>
+    <div style="font-size:12px;color:#ffd6ee;margin-bottom:6px">Verplicht voor ERG en SIM. Zet de trainer aan en sluit Zwift.</div><div id="appsTrainer"></div></div>
+  <div class="card" style="max-width:560px;width:min(94vw,560px)"><div class="lbl">2 · HARTSLAGMETER (OPTIONEEL)</div>
+    <div style="font-size:12px;color:#ffd6ee;margin-bottom:6px">Een band of horloge dat hartslag uitzendt. Zonder deze stap werkt alles gewoon.</div><div id="appsHr"></div></div>
+  <div class="card" style="max-width:560px;width:min(94vw,560px)"><div class="lbl">3 · PROFIEL</div>
+    <div style="font-size:12px;color:#ffd6ee;margin-bottom:6px">Gewicht voor W/kg en VO2max. FTP is het uitgangspunt voor alle vermogensdoelen.</div><div id="appsProf"></div></div>
+  <div class="row"><button class="btn" id="appsBack">← Hoofdmenu</button></div></div>
+<div class="screen hidden" id="main"><div class="scene bg-start"></div><h1>WANTED<br>RIDE</h1><div class="sub">KIES EEN SPEL</div><div class="cards"><div class="gcard c-apps" id="cApps"><h3>APPARATEN</h3><div class="sub2s">Trainer · hartslag · profiel</div><p>Koppel je trainer en eventueel een hartslagmeter. Stel je gewicht en FTP in. Dat doe je maar één keer.</p><span class="btn p">Openen</span></div>
+    <div class="gcard c-log" id="cLog"><h3>HISTORIE</h3><div class="sub2s">Tests · spellen · FTP · gewicht</div><p>Alle metingen op één plek. Filter op soort en bekijk de grafiek met de data.</p><span class="btn p">Openen</span></div>
+    <div class="gcard" id="cFtp"><h3>FTP TEST</h3><p>Ontdek hoeveel vermogen jij in huis hebt. Test jezelf en bepaal je FTP.</p><span class="btn p">Spel starten</span></div><div class="gcard c-s8" id="cS8"><h3>SPRINT 8</h3><div class="sub2s">Eight rounds. One champion.</div><p>Acht explosieve sprints. Acht kansen om jezelf te bewijzen. Versla je rivalen en word de sprintkampioen van Vice City.</p><span class="btn p">Spel starten</span></div><div class="gcard c-vl" id="cVl"><h3>VLUCHTEN</h3><div class="sub2s">Run. Ride. Survive.</div><p>Je bent op de vlucht. De politie zit achter je aan. Houd je vermogen op peil en probeer zo lang mogelijk uit hun handen te blijven.</p><span class="btn p">Spel starten</span></div></div></div>
+<div class="screen hidden" id="s8"><div class="scene bg-start"></div><h2>SPRINT 8</h2><div class="sub2s">Eight rounds. One champion.</div><div class="card" style="max-width:560px;text-align:left;font-size:12px;line-height:1.6">Welkom in Vice City. Hier draait alles om snelheid, kracht en reputatie. Acht rondes lang neem je het op tegen de beste sprinters van de stad. Je krijgt steeds dertig seconden om alles te geven. Daarna moet je herstellen voordat de volgende ronde begint.</div><div class="lbl">FTP (WATT)</div><div class="row"><input type="number" id="s8ftp" class="ftpfield" min="50" max="600" step="1"></div><div class="lbl">MOEILIJKHEID</div><div class="row"><button class="btn s8dd" data-k="rustig">Rustig</button><button class="btn s8dd" data-k="normaal">Normaal</button><button class="btn s8dd" data-k="uitdagend">Uitdagend</button></div><div class="lbl">MODUS</div><div class="row"><button class="btn s8m" data-m="sim">SIM</button><button class="btn s8m" data-m="erg">ERG</button></div>
   <div class="card" id="s8sum" style="max-width:560px;font-size:12px;line-height:1.6"></div><div class="row"><button class="btn p" id="s8start">▶ Start Sprint 8</button><button class="btn" id="s8back">← Terug</button></div></div>
 <div class="screen hidden" id="s8res"><div class="scene bg-start"></div><h2 id="s8title">RESULTAAT</h2><div class="card" id="s8list" style="max-width:560px;text-align:left;font-size:12px;line-height:1.7"></div><div class="row"><button class="btn p" id="s8again">↻ Opnieuw</button><button class="btn" id="s8menu">Hoofdmenu</button></div></div>
 <div id="s8prep" class="hidden" style="position:fixed;left:50%;top:30vh;transform:translateX(-50%);z-index:6;background:rgba(10,0,20,.94);border:2px solid #ffe066;box-shadow:0 0 18px rgba(255,224,102,.45);padding:12px 18px;text-align:center;min-width:240px;pointer-events:none"><div id="s8pt" style="font-family:Bungee,system-ui;color:#ffe066;font-size:clamp(16px,4vw,24px)"></div><div id="s8pd" style="font-size:13px;line-height:1.8;color:#ffd6ee;margin-top:4px"></div></div>
+<div class="screen hidden" id="res"><h2>RESULTATEN</h2>
+  <div class="resgrid" id="resbody"></div>
+  <div class="rlab">VERMOGENSCURVE (BESTE GEMIDDELDE PER DUUR)</div><canvas id="cCurve" class="rc"></canvas>
+  <div class="rlab">VERLOOP VAN VERMOGEN (GEEL) EN CADANS (BLAUW)</div><canvas id="cLoop" class="rc"></canvas>
+  <div class="kc wide" id="resProf"></div>
+  <div class="row"><button class="btn shareb" onclick="shareAct()">📤 Deel met Strava</button><button class="btn" id="resback">← Terug</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const cv=$('c'),g=cv.getContext('2d');
@@ -429,14 +478,14 @@ function gearShift(d){S.gear=Math.max(1,Math.min(24,(S.gear||6)+d))}
 function syncSel(){
   document.querySelectorAll('.dbtn').forEach(x=>x.classList.toggle('sel',+x.dataset.d*60===PDUR));
   document.querySelectorAll('.ddbtn').forEach(x=>x.classList.toggle('sel',x.dataset.k===DIFF));
-  const m=Math.round(PDUR/60);$('pcustom').value=[8,10,15,20,30].includes(m)?'':m;
+  const m=Math.round(PDUR/60);$('pcustom').value=m;
 }
 function setMode(erg){
   ERGPREF=erg;S.ergW=undefined;S.simW=undefined;S.simStarted=false;
   if(ctrl){ctrlWrite([0x08,0x01]);if(S.running&&S.phase==='chase')ctrlWrite([0x07])}
   updateModeUI();
 }
-function updateModeUI(){$('ergbtn').textContent=ERGPREF?'Modus: ERG (aanbevolen)':'Modus: SIM'}
+function updateModeUI(){$('ergbtn').textContent=ERGPREF?'Modus: ERG':'Modus: SIM'}
 function simOn(){return !!ctrl&&!ERGPREF&&S.phase==='chase'&&S.running&&!FT.on}
 function simGrade(){return Math.max(-10,Math.min(15,4*Math.sin(S.dist/160)+((S.gear||12)-12)*.35))}
 function simSend(){
@@ -534,7 +583,7 @@ function s8Start(){
 }
 function s8end(){
   S8.on=false;S.running=false;
-  ctrlWrite([0x08,0x01]);musicStop();document.body.classList.remove('s8');
+  ctrlWrite([0x08,0x01]);musicStop();document.body.classList.remove('s8');recStop(true);logS8();
   const R=S8.res,total=Math.round(S8.score);
   const avgAll=R.length?Math.round(R.reduce((a,r)=>a+r.avg,0)/R.length):0;
   const peakAll=R.length?Math.max(...R.map(r=>r.peak)):0;
@@ -783,9 +832,268 @@ function s8Start2(){
   S8Q=S8WARM.slice();
   S.running=true;S.paused=false;S.gap=70;S.stars=0;
   document.body.classList.add('s8');document.body.classList.toggle('erg',S8.erg);
-  if(S8.erg&&ctrl)ctrlWrite([0x07]);
-  buildS8Bar();$('story').innerHTML='';musicStart();setView('game');
+  if(ctrl){ctrlWrite([0x08,0x01]);ctrlWrite([0x07])}
+  recStart('Sprint 8');buildS8Bar();$('story').innerHTML='';musicStart();setView('game');
 }
+
+/* ---------- Opnemen en delen (TCX, te delen met Strava) ---------- */
+let REC=[],recOn=false,recName='',lastAct=null;
+setInterval(()=>{if(recOn&&!S.paused){const v=(S.speed!=null&&S.speed>0)?S.speed:(S.cad*gearRatio()*.35);REC.push({t:Date.now(),p:S.power,c:S.cad,v:v,h:S.hr||null})}},1000);
+function hideShare(){document.querySelectorAll('.shareb').forEach(b=>b.classList.add('hidden'))}
+function showShare(){document.querySelectorAll('.shareb').forEach(b=>b.classList.remove('hidden'))}
+function recStart(name){REC=[];recOn=true;recName=name;lastAct=null;hideShare()}
+function recStop(keep){
+  recOn=false;
+  if(keep&&REC.length>1){lastAct={name:recName+' '+new Date().toLocaleDateString('nl-NL'),rec:REC.slice()};showShare()}
+}
+function tcxXml(a){
+  let dist=0,prev=null;
+  const pts=a.rec.map(r=>{
+    if(prev!=null)dist+=(r.v||0)/3.6*(r.t-prev)/1000;   // km/u -> m/s, maal seconden
+    prev=r.t;
+    return '<Trackpoint><Time>'+new Date(r.t).toISOString()+'</Time><DistanceMeters>'+dist.toFixed(1)+'</DistanceMeters>'+(r.h!=null?'<HeartRateBpm><Value>'+r.h+'</Value></HeartRateBpm>':'')+
+      (r.c!=null?'<Cadence>'+Math.round(r.c)+'</Cadence>':'')+
+      '<Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Watts>'+Math.round(r.p||0)+'</Watts></TPX></Extensions></Trackpoint>';
+  }).join('');
+  const start=new Date(a.rec[0].t).toISOString();
+  const name=a.name.replace(/[<>&]/g,'');
+  return '<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Biking"><Id>'+start+'</Id><Lap StartTime="'+start+'"><TotalTimeSeconds>'+a.rec.length+'</TotalTimeSeconds><DistanceMeters>'+dist.toFixed(1)+'</DistanceMeters><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>'+pts+'</Track></Lap><Notes>'+name+'</Notes></Activity></Activities></TrainingCenterDatabase>';
+}
+async function shareAct(){
+  if(!lastAct)return;
+  const xml=tcxXml(lastAct);
+  const fname=lastAct.name.replace(/[^\w\- ]/g,'').replace(/ /g,'_')+'.tcx';
+  const file=new File([xml],fname,{type:'application/vnd.garmin.tcx+xml'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:lastAct.name});return}
+  }catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=fname;a.click();
+}
+
+/* ---------- Historie: alle metingen in één logboek ---------- */
+let LOG=[];try{LOG=JSON.parse(localStorage.getItem('wanted_ride_log')||'[]')}catch(e){}
+function logAdd(e){
+  e.t=Date.now();LOG.push(e);
+  try{localStorage.setItem('wanted_ride_log',JSON.stringify(LOG.slice(-500)))}catch(err){}
+}
+function logRide(busted){
+  if(REC.length<2)return;
+  const m=metrics({rec:REC.slice()});
+  logAdd({type:'vl',end:busted?'BUSTED':'ONTSNAPT',dur:m.dur,avg:m.avg,np:m.np,
+    tss:m.tss!=null?Math.round(m.tss):null,km:Math.round(m.km*100)/100,p5:m.p5,score:Math.round(S.score)});
+}
+function logS8(){
+  const r=S8.res;if(!r.length)return;
+  logAdd({type:'s8',total:Math.round(S8.score),avg:Math.round(r.reduce((a,x)=>a+x.avg,0)/r.length),
+    peak:Math.max(...r.map(x=>x.peak)),rounds:r.length});
+}
+const METRICS=[
+  {k:'ftp',label:'FTP (W)',types:['ftp','test'],get:e=>e.type==='ftp'?e.v:e.ftp},
+  {k:'kg',label:'Gewicht (kg)',types:['gewicht'],get:e=>e.v},
+  {k:'avg',label:'Gem. vermogen (W)',types:['vl','s8'],get:e=>e.avg},
+  {k:'np',label:'Genormaliseerd vermogen (W)',types:['vl'],get:e=>e.np},
+  {k:'tss',label:'Belasting (TSS)',types:['vl'],get:e=>e.tss},
+  {k:'km',label:'Afstand (km)',types:['vl'],get:e=>e.km},
+  {k:'p5',label:'Piek 5 min (W)',types:['vl'],get:e=>e.p5},
+  {k:'s8',label:'Sprint 8 totaalscore',types:['s8'],get:e=>e.total},
+];
+// Alle soorten metingen op één plek. Nieuw spel of nieuwe meting: voeg hier een regel toe,
+// log met dat id (zie logAdd), en voeg eventueel een metriek toe aan METRICS.
+const GAMES=[
+  {id:'test',label:'FTP-test'},
+  {id:'vl',label:'Vluchten'},
+  {id:'s8',label:'Sprint 8'},
+  {id:'ftp',label:'FTP-instelling'},
+  {id:'gewicht',label:'Gewicht'},
+];
+function buildLogUI(){
+  if(!$('lfType').options.length){
+    $('lfType').innerHTML='<option value="all">Alles</option>'+GAMES.map(g=>'<option value="'+g.id+'">'+g.label+'</option>').join('');
+  }
+  $('logClear').disabled=$('lfType').value==='all';
+  const t=$('lfType').value,prev=$('lfMetric').value;
+  const ms=METRICS.filter(m=>t==='all'||m.types.includes(t));
+  $('lfMetric').innerHTML=ms.map(m=>'<option value="'+m.k+'">'+m.label+'</option>').join('');
+  if(ms.some(m=>m.k===prev))$('lfMetric').value=prev;
+  drawLogs();
+}
+function saveLog(){try{localStorage.setItem('wanted_ride_log',JSON.stringify(LOG))}catch(e){}}
+function delEntry(t,type){
+  if(!confirm('Deze meting verwijderen?'))return;
+  LOG=LOG.filter(e=>!(e.t===t&&e.type===type));
+  saveLog();buildLogUI();
+}
+function clearLog(type){
+  if(type==='all'){
+    if(!confirm('Alle historie wissen? Dit kan niet ongedaan worden.'))return;
+    LOG=[];
+    ['wanted_ride_hist','wanted_ride_ftph'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  }else{
+    if(!confirm('Historie van '+(TYPE_LABEL[type]||type)+' wissen? Dit kan niet ongedaan worden.'))return;
+    LOG=LOG.filter(e=>e.type!==type);
+    if(type==='test'){try{localStorage.removeItem('wanted_ride_ftph')}catch(e){}}
+    if(type==='vl'){try{localStorage.removeItem('wanted_ride_hist')}catch(e){}}
+  }
+  try{localStorage.setItem('wanted_ride_log',JSON.stringify(LOG))}catch(e){}
+  buildLogUI();
+}
+function detail(e){
+  if(e.type==='vl')return e.end+' · '+fmtMin(e.dur)+' · '+e.km+' km · NP '+e.np+' W · TSS '+(e.tss??'–')+' · score '+e.score;
+  if(e.type==='s8')return e.rounds+' sprints · gem. '+e.avg+' W · piek '+e.peak+' W';
+  if(e.type==='test')return 'laatste volledige stap '+(e.last??'–')+' W';
+  if(e.type==='ftp')return e.src==='test'?'overgenomen uit FTP-test':'handmatig ingesteld ★';
+  return '';
+}
+const TYPE_LABEL=Object.fromEntries(GAMES.map(g=>[g.id,g.label]));
+function drawLogs(){
+  const t=$('lfType').value,m=METRICS.find(x=>x.k===$('lfMetric').value);
+  if(!m){prepC($('lChart'));$('lTable').innerHTML='Nog geen gegevens.';return}
+  const isManual=e=>e.type==='ftp'&&e.src!=='test';
+  const rows=LOG.filter(e=>m.types.includes(e.type)&&(t==='all'||e.type===t));
+  const pts=rows.map(e=>({t:e.t,y:m.get(e),e,manual:isManual(e)})).filter(p=>p.y!=null&&!isNaN(p.y));
+  drawSeries(pts);
+  if(!rows.length){$('lTable').innerHTML='Nog geen gegevens voor deze selectie. Doe een test of stel je FTP of gewicht in.';return}
+  const legend=m.k==='ftp'?'<div style="font-size:11px;color:#ffd6ee;margin-bottom:6px">★ = handmatig ingesteld</div>':'';
+  $('lTable').innerHTML=legend+'<table class="ltab">'+
+    '<tr><td><b>Datum</b></td><td><b>Soort</b></td><td class="n"><b>'+m.label+'</b></td><td><b>Details</b></td><td></td></tr>'+
+    rows.slice().reverse().map(e=>{
+      const v=m.get(e),ok=v!=null&&!isNaN(v);
+      return '<tr><td>'+new Date(e.t).toLocaleString('nl-NL',{dateStyle:'short',timeStyle:'short'})+
+        '</td><td>'+TYPE_LABEL[e.type]+'</td><td class="n">'+(ok?v:'–')+(isManual(e)&&ok?' ★':'')+
+        '</td><td>'+detail(e)+'</td><td><button class="btn" style="padding:4px 8px" onclick="delEntry('+e.t+',\''+e.type+'\')">✕</button></td></tr>';
+    }).join('')+'</table>';
+}
+function drawSeries(pts){
+  const{x,W,H}=prepC($('lChart')),L=50,R=16,T=16,B=26;
+  if(!pts.length){x.fillStyle='#aaa';x.fillText('Nog geen gegevens voor deze selectie',10,24);return}
+  const ys=pts.map(p=>p.y),ymin=Math.min(...ys),ymax=Math.max(...ys);
+  const pad=(ymax-ymin)*.15||5,lo=ymin-pad,hi=ymax+pad;
+  const t0=pts[0].t,t1=pts[pts.length-1].t;
+  const X=t=>L+(W-L-R)*(t1===t0?.5:(t-t0)/(t1-t0));
+  const Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  x.strokeStyle='rgba(255,255,255,.2)';x.beginPath();x.moveTo(L,T);x.lineTo(L,H-B);x.lineTo(W-R,H-B);x.stroke();
+  x.fillStyle='#aaa';x.fillText(Math.round(hi)+'',4,T+8);x.fillText(Math.round(lo)+'',4,H-B);
+  x.fillText(new Date(t0).toLocaleDateString('nl-NL'),L,H-8);
+  if(t1!==t0)x.fillText(new Date(t1).toLocaleDateString('nl-NL'),W-R-70,H-8);
+  x.strokeStyle='#ffe066';x.lineWidth=2;x.shadowColor='#ffe066';x.shadowBlur=8;x.beginPath();
+  pts.forEach((p,i)=>i?x.lineTo(X(p.t),Y(p.y)):x.moveTo(X(p.t),Y(p.y)));
+  x.stroke();x.shadowBlur=0;
+  pts.forEach(p=>{x.fillStyle='#ffe066';x.beginPath();x.arc(X(p.t),Y(p.y),3.5,0,7);x.fill();x.fillStyle='#fff';x.fillText((Math.round(p.y*10)/10)+(p.manual?' ★':''),X(p.t)+5,Y(p.y)-6)});
+}
+
+let lastFtpTest=null;
+/* ---------- FTP: verplicht voor Vluchten en Sprint 8, handmatig in te voeren ---------- */
+function ftpReady(){try{return localStorage.getItem('wanted_ride_ftp_set')==='1'}catch(e){return false}}
+function setFTP(v,src){
+  const x=Math.max(50,Math.min(600,Math.round(+v)||0));
+  if(!x){document.querySelectorAll('.ftpfield').forEach(i=>i.value='');return}
+  FTP=x;saveFTP(x);logAdd({type:'ftp',v:x,src:src||'handmatig'});
+  try{localStorage.setItem('wanted_ride_ftp_set','1')}catch(e){}
+  document.querySelectorAll('.ftpfield').forEach(i=>i.value=x);
+  if(typeof syncS8==='function')syncS8();
+}
+function needFtp(){alert('Vul eerst je FTP in. Die is verplicht voor Vluchten en Sprint 8.')}
+
+/* ---------- Profiel, hartslag, metingen en resultaten ---------- */
+let PROF={};try{PROF=JSON.parse(localStorage.getItem('wanted_ride_profile')||'{}')}catch(e){}
+function saveProf(){try{localStorage.setItem('wanted_ride_profile',JSON.stringify(PROF))}catch(e){}}
+let HRdev=null;
+async function connectHR(){
+  if(!navigator.bluetooth){$('hrs').textContent='Niet beschikbaar in deze browser';return}
+  try{
+    HRdev=await navigator.bluetooth.requestDevice({filters:[{services:[0x180D]}],optionalServices:[0x180D]});
+    const srv=await (await HRdev.gatt.connect()).getPrimaryService(0x180D);
+    const ch=await srv.getCharacteristic(0x2A37);
+    ch.addEventListener('characteristicvaluechanged',e=>{
+      const dv=e.target.value,f=dv.getUint8(0);
+      S.hr=(f&1)?dv.getUint16(1,true):dv.getUint8(1);
+    });
+    await ch.startNotifications();
+    $('hrs').textContent='❤ '+(HRdev.name||'hartslagmeter')+' verbonden';
+  }catch(e){$('hrs').textContent='Koppelen mislukt: '+e.message}
+}
+// beste gemiddelde over 'sec' seconden (1 Hz opname)
+function best(p,sec){
+  if(p.length<sec)return null;
+  let s=0,m=0;
+  for(let i=0;i<p.length;i++){s+=p[i];if(i>=sec)s-=p[i-sec];if(i>=sec-1)m=Math.max(m,s/sec)}
+  return Math.round(m);
+}
+function metrics(a){
+  const r=a.rec,n=r.length,p=r.map(x=>x.p||0);
+  const sum=p.reduce((x,y)=>x+y,0),avg=n?sum/n:0;
+  let roll=[],w=0;
+  for(let i=0;i<n;i++){w+=p[i];if(i>=30)w-=p[i-30];if(i>=29)roll.push(w/30)}
+  const np=roll.length?Math.pow(roll.reduce((x,y)=>x+Math.pow(y,4),0)/roll.length,.25):avg;
+  const IF=FTP?np/FTP:null;
+  const tss=FTP&&n?(n*np*IF)/(FTP*3600)*100:null;
+  let dist=0;for(let i=1;i<n;i++)dist+=(r[i].v||0)/3.6*(r[i].t-r[i-1].t)/1000;
+  const cads=r.filter(x=>x.c!=null).map(x=>x.c),hrs=r.filter(x=>x.h).map(x=>x.h);
+  const curve=[5,15,30,60,180,300,600,1200].map(sec=>({sec,w:best(p,sec)}));
+  const pk=s=>{const c=curve.find(x=>x.sec===s);return c?c.w:null};
+  return{dur:n,avg:Math.round(avg),np:Math.round(np),IF,tss,km:dist/1000,kj:sum/1000,
+    cad:cads.length?Math.round(cads.reduce((x,y)=>x+y,0)/cads.length):'–',
+    hr:hrs.length?Math.round(hrs.reduce((x,y)=>x+y,0)/hrs.length):null,
+    p5:pk(300),curve};
+}
+function prepC(c){
+  const d=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;
+  c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);
+  x.clearRect(0,0,W,H);x.font='11px system-ui,sans-serif';return{x,W,H};
+}
+function drawCurve(curve){
+  const{x,W,H}=prepC($('cCurve')),L=44,R=12,T=14,B=26;
+  const pts=curve.filter(c=>c.w!=null);
+  if(!pts.length){x.fillStyle='#aaa';x.fillText('Nog te kort voor een vermogenscurve (minimaal 5 s)',10,24);return}
+  const mx=Math.max(...pts.map(p=>p.w))*1.12;
+  const X=s=>L+(W-L-R)*(Math.log10(s)-Math.log10(5))/(Math.log10(1200)-Math.log10(5));
+  const Y=w=>T+(H-T-B)*(1-w/mx);
+  x.strokeStyle='rgba(255,255,255,.2)';x.beginPath();x.moveTo(L,T);x.lineTo(L,H-B);x.lineTo(W-R,H-B);x.stroke();
+  x.fillStyle='#aaa';x.fillText(Math.round(mx)+' W',4,T+8);
+  [5,60,300,1200].forEach(s=>{if(s>=5){x.fillText(s<60?s+' s':(s<300?'1 min':(s===300?'5 min':'20 min')),X(s)-10,H-8)}});
+  x.strokeStyle='#ffe066';x.lineWidth=2;x.shadowColor='#ffe066';x.shadowBlur=8;x.beginPath();
+  pts.forEach((p,i)=>{i?x.lineTo(X(p.sec),Y(p.w)):x.moveTo(X(p.sec),Y(p.w))});x.stroke();x.shadowBlur=0;
+  pts.forEach(p=>{x.fillStyle='#ffe066';x.beginPath();x.arc(X(p.sec),Y(p.w),3,0,7);x.fill();x.fillStyle='#fff';x.fillText(p.w+' W',X(p.sec)+5,Y(p.w)-6)});
+}
+function drawLoop(rec){
+  const{x,W,H}=prepC($('cLoop')),L=44,R=12,T=14,B=22,n=rec.length;
+  if(n<2){x.fillStyle='#aaa';x.fillText('Te weinig data',10,24);return}
+  const mp=Math.max(10,...rec.map(r=>r.p||0))*1.1,mc=Math.max(120,...rec.map(r=>r.c||0))*1.1;
+  const X=i=>L+(W-L-R)*i/(n-1),YP=v=>T+(H-T-B)*(1-v/mp),YC=v=>T+(H-T-B)*(1-v/mc);
+  x.strokeStyle='rgba(255,255,255,.2)';x.beginPath();x.moveTo(L,T);x.lineTo(L,H-B);x.lineTo(W-R,H-B);x.stroke();
+  x.fillStyle='#ffe066';x.fillText(Math.round(mp)+' W',4,T+8);
+  x.fillStyle='#2ee6d6';x.fillText(Math.round(mc)+' rpm',4,T+22);
+  const line=(key,yf,col)=>{x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();rec.forEach((r,i)=>{const v=r[key]||0;i?x.lineTo(X(i),yf(v)):x.moveTo(X(i),yf(v))});x.stroke()};
+  line('p',YP,'#ffe066');line('c',YC,'#2ee6d6');
+  x.fillStyle='#aaa';x.fillText(fmtMin(n),L,H-6);x.fillText('einde',W-R-30,H-6);
+}
+function fmtMin(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+let resFrom='end';
+function showRes(){
+  if(!lastAct)return;
+  const m=metrics(lastAct);
+  resFrom=$('ftp').classList.contains('hidden')?'end':'ftp';
+  const kc=(l,v)=>'<div class="kc"><span>'+l+'</span><b>'+v+'</b></div>';
+  $('resbody').innerHTML=[
+    kc('DUUR',fmtMin(m.dur)),kc('AFSTAND',m.km.toFixed(2)+' km'),
+    kc('GEM. VERMOGEN',m.avg+' W'),kc('NORM. VERMOGEN (NP)',m.np+' W'),
+    kc('INTENSITEIT (IF)',m.IF?m.IF.toFixed(2):'–'),kc('BELASTING (TSS)',m.tss?Math.round(m.tss):'–'),
+    kc('ENERGIE',Math.round(m.kj)+' kJ'),kc('GEM. CADANS',m.cad+' rpm'),
+    kc('PIEK 5 MIN',m.p5?m.p5+' W':'–'),kc('GEM. HARTSLAG',m.hr?m.hr+' bpm':'geen band')].join('');
+  drawCurve(m.curve);drawLoop(lastAct.rec);
+  let t='';
+  if(PROF.kg&&m.p5){
+    const wkg=m.p5/PROF.kg,vo2=10.8*(m.p5/PROF.kg)+7;
+    t='<b>Gewicht</b> '+PROF.kg+' kg · <b>W/kg (5 min)</b> '+wkg.toFixed(2)+'<br><b>VO2max-schatting</b> ≈ '+vo2.toFixed(0)+' ml/kg/min<br><span class="dim" style="color:#aaa">Schatting uit je 5-minutenpiek (ACSM-formule voor fietsen). Geen ademgasmeting: gebruik het om je vooruitgang te volgen.</span>';
+  }else if(!PROF.kg){
+    t='Vul je gewicht in op het startscherm voor W/kg en een VO2max-schatting.';
+  }else{
+    t='Voor een VO2max-schatting is een 5-minutenpiek nodig. Je gewicht staat ingevuld.';
+  }
+  $('resProf').innerHTML=t;
+  setView('res');
+}
+$('resback').onclick=()=>setView(resFrom);
 
 /* ---------- Highscores ---------- */
 function loadHS(){try{return JSON.parse(localStorage.getItem('wanted_ride_hs')||'{}')}catch(e){return {}}}
@@ -903,7 +1211,7 @@ function finish(busted){
   S.running=false;
   if(busted){SFX.bust();addLine('p','Verdachte gepakt. Einde achtervolging. Unit 912 neemt het over.')}else{SFX.escape();addLine('p','Verdachte is ontsnapt... ik herhaal, ontsnapt!')}
   musicStop();ctrlWrite([0x08,0x01]);
-  const rank=addHS();addHist(busted);
+  const rank=addHS();addHist(busted);logRide(busted);recStop(true);
   $('endTitle').textContent=busted?'BUSTED':'ONTSNAPT!';
   $('endTitle').className='big '+(busted?'bust':'ok');
   $('es').textContent=Math.round(S.score)+' pt · '+Math.round(S.dist)+' m · '+S.stars+' ster(ren)';
@@ -916,10 +1224,10 @@ function finish(busted){
 function start(){
   initAudio();
   Object.assign(S,{gap:70,stars:0,stepT:0,decT:0,dist:0,score:0,running:true,timeLeft:dur,sprint:0,reliefT:0,boomT:0,tierMsgT:0,msgT:0,streak:0,prevZone:false,slowCd:0,nitroT:0,block:null,blockCd:20,puCharge:0,pu:null,paused:false,phase:'warm',warmT:0,stapT:50,demand:0,tgt:0,chatT:20,doel:{under:0,cd:0},maxW:0,maxS:0,overT:0,escT:0,simStarted:false});
-  setView('game');$('story').innerHTML='';EVQ=EVENTS.map(e=>({...e}));musicStart();
+  recStart('Vluchten');setView('game');$('story').innerHTML='';EVQ=EVENTS.map(e=>({...e}));musicStart();
 }
 function menu(){
-  S8.on=false;S.running=false;FT.on=false;musicStop();document.body.classList.remove('s8');ctrlWrite([0x08,0x01]);$('story').innerHTML='';
+  S8.on=false;S.running=false;FT.on=false;musicStop();recStop(false);S.simStarted=false;document.body.classList.remove('s8');ctrlWrite([0x08,0x01]);$('story').innerHTML='';
   setView('menu');
   renderHS($('hs-start'),dur,-1);
 }
@@ -942,18 +1250,18 @@ function updateFTPUI(){
   $('flive').textContent='Nu: '+Math.round(S.power)+' W · '+Math.round(S.cad)+' rpm · '+Math.round(S.power/FTP*100)+'% FTP';
 }
 function ftpStart(){
-  initAudio();S.running=false;musicStart();
+  initAudio();S.running=false;musicStart();recStart('FTP-test');
   if(RAMP){RT={w:100,next:60,lowT:0,last:0,under:0,cd:0};ctrlWrite([0x07]);setTarget(100)}
   Object.assign(FT,{on:true,t:0,sum:0,n:0,pts:[],ns:0});
   $('ftpres').textContent='';
-  $('fstart').classList.add('hidden');$('fstop').classList.remove('hidden');
+  $('fstart').classList.add('hidden');$('fstop').classList.remove('hidden');$('useFtp').classList.add('hidden');
 }
 function ftpEnd(save){
-  const isRamp=RAMP;RAMP=false;FT.on=false;musicStop();if(isRamp)ctrlWrite([0x08,0x01]);
+  const isRamp=RAMP;RAMP=false;FT.on=false;musicStop();if(isRamp)ctrlWrite([0x08,0x01]);recStop(true);
   $('fstart').classList.remove('hidden');$('fstop').classList.add('hidden');
   if(save&&FT.n>0&&(!isRamp||RT.last>0)){
     const v=isRamp?Math.round(RT.last*.75):Math.round(FT.sum/FT.n*.95);
-    SFX.escape();addFTPH(v);
+    SFX.escape();addFTPH(v);logAdd({type:'test',ftp:v,last:RT.last});lastFtpTest=v;$('useFtp').classList.remove('hidden');
     $('ftpres').textContent='Gemeten FTP: '+v+' W · vul dit zelf in op het startscherm';
   }else{
     $('ftpres').textContent='Test afgebroken, FTP niet gewijzigd';
@@ -1120,6 +1428,9 @@ function setView(v){
   $('main').classList.toggle('hidden',v!=='main');
   $('s8').classList.toggle('hidden',v!=='s8');
   $('s8res').classList.toggle('hidden',v!=='s8res');
+  $('res').classList.toggle('hidden',v!=='res');
+  $('apps').classList.toggle('hidden',v!=='apps');
+  $('logs').classList.toggle('hidden',v!=='logs');
 }
 
 /* ---------- FTP-grafiek: vermogen met sterdrempels ---------- */
@@ -1174,7 +1485,7 @@ function frame(now){
 requestAnimationFrame(frame);
 
 /* ---------- ERG-besturing (FTMS control point 0x2AD9) ---------- */
-let ERGPREF=true,ctrl=null,ctrlQ=Promise.resolve(),RAMP=false,RT={w:100,next:60,lowT:0,last:0};
+let ERGPREF=false,ctrl=null,ctrlQ=Promise.resolve(),RAMP=false,RT={w:100,next:60,lowT:0,last:0};
 function doelCheck(st,target,dt){
   if(S.power<target*.92)st.under+=dt;else{st.under=0;st.cd=0;return false}
   if(st.under>=3){if(!st.cd)st.cd=8;st.cd-=dt;if(st.cd<=0){st.under=0;st.cd=0;return true}}
@@ -1197,7 +1508,7 @@ function rampTick(dt){
 /* ---------- Bluetooth (FTMS Indoor Bike Data) ---------- */
 function parseBike(dv){
   const f=dv.getUint16(0,true);let o=2;
-  if(!(f&1))o+=2;
+  if(!(f&1)){S.speed=dv.getUint16(o,true)/100;o+=2}
   if(f&2)o+=2;
   if(f&4){S.cad=dv.getUint16(o,true)/2;o+=2}
   if(f&8)o+=2;
@@ -1232,9 +1543,12 @@ document.querySelectorAll('.dbtn').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.dbtn').forEach(x=>x.classList.toggle('sel',x===b));
   renderHS($('hs-start'),dur,-1);
 });
-$('ftpin').value=FTP;
+document.querySelectorAll('.ftpfield').forEach(i=>{i.value=ftpReady()?FTP:'';i.onchange=e=>setFTP(e.target.value)});
+$('wkg').value=PROF.kg||'';
+$('wkg').onchange=e=>{const v=+e.target.value;PROF.kg=v>=30&&v<=200?Math.round(v*10)/10:null;saveProf();if(PROF.kg)logAdd({type:'gewicht',v:PROF.kg});e.target.value=PROF.kg||''};
+$('hrbtn').onclick=connectHR;
 $('ftpin').onchange=e=>{const v=Math.max(50,Math.min(600,Math.round(+e.target.value)||250));saveFTP(v);FTP=v;e.target.value=v};
-$('go').onclick=start;
+$('go').onclick=()=>{if(!ftpReady()){needFtp();return}start()};
 $('again').onclick=start;
 $('menu').onclick=menu;
 $('btconn').onclick=connectBLE;
@@ -1251,8 +1565,8 @@ $('cVl').onclick=menu;
 $('vlback').onclick=()=>setView('main');
 $('s8back').onclick=()=>setView('main');
 document.querySelectorAll('.s8m').forEach(b=>b.onclick=()=>{S8.mode=b.dataset.m;document.querySelectorAll('.s8m').forEach(x=>x.classList.toggle('sel',x===b))});
-$('s8start').onclick=s8Start2;
-$('s8again').onclick=s8Start2;
+$('s8start').onclick=()=>{if(!ftpReady()){needFtp();return}s8Start2()};
+$('s8again').onclick=()=>{if(!ftpReady()){needFtp();return}s8Start2()};
 $('s8menu').onclick=()=>setView('main');
 document.querySelectorAll('.s8dd').forEach(b=>b.onclick=()=>{S8.diff=b.dataset.k;try{localStorage.setItem('wanted_ride_s8',S8.diff)}catch(e){}syncS8()});
 $('s8ftp').onchange=e=>{const v=Math.max(50,Math.min(600,Math.round(+e.target.value)||250));saveFTP(v);FTP=v;$('ftpin').value=v;e.target.value=v;syncS8()};
@@ -1261,16 +1575,32 @@ $('pcustom').onchange=e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=180){P
 syncSel();
 S.gear=6;
 
-$('histbtn').onclick=showHist;
 $('histback').onclick=menu;
 $('fhistbtn').onclick=showFHist;
-$('fhbtn').onclick=showFHist;
 $('fhistback').onclick=()=>setView('ftp');
 updateModeUI();
 $('gup').onclick=()=>gearShift(1);
 $('gdn').onclick=()=>gearShift(-1);
 addEventListener('keydown',e=>{if(e.key==='.')gearShift(1);if(e.key===',')gearShift(-1)});
 addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();usePU()}});
+// Koppelingen horen op de Apparaten-pagina, niet bij de spellen
+(function(){
+  const trainer=$('appsTrainer'),hr=$('appsHr'),prof=$('appsProf');
+  const row=document.createElement('div');row.className='row';
+  row.appendChild($('btconn'));trainer.appendChild(row);trainer.appendChild($('bt'));
+  hr.appendChild($('hrbtn'));hr.appendChild($('hrs'));
+  prof.appendChild($('wkg').closest('label'));
+  prof.appendChild($('ftpin').parentElement);
+  document.querySelectorAll('#start .row:empty').forEach(r=>r.remove());
+})();
+$('cApps').onclick=()=>setView('apps');
+$('cLog').onclick=()=>{setView('logs');buildLogUI()};
+$('lfType').onchange=buildLogUI;
+$('lfMetric').onchange=drawLogs;
+$('logsBack').onclick=()=>setView('main');
+$('logClear').onclick=()=>{if($('lfType').value!=='all')clearLog($('lfType').value)};
+$('logClearAll').onclick=()=>clearLog('all');
+$('appsBack').onclick=()=>setView('main');
 setView('main');
 renderHS($('hs-start'),dur,-1);
 </script>
