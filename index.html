@@ -1010,6 +1010,7 @@ function s8hud2(){
   }
 }
 function s8Start2(){
+  resetGameHud();
   initAudio();
   const s=s8s();
   Object.assign(S8,{on:true,ph:'warm',t:S8CFG.warm,pt:0,el:0,sprint:0,cur:null,res:[],score:0,
@@ -1020,7 +1021,7 @@ function s8Start2(){
   S.running=true;S.paused=false;S.gap=70;S.stars=0;
   document.body.classList.add('s8');document.body.classList.toggle('erg',S8.erg);
   if(ctrl){ctrlWrite([0x08,0x01]);ctrlWrite([0x07])}
-  resetGameHud();recStart('Sprint 8');buildS8Bar();$('story').innerHTML='';MGAME='s8';musicStart();setView('game');
+  recStart('Sprint 8');buildS8Bar();$('story').innerHTML='';MGAME='s8';musicStart();setView('game');
 }
 
 /* ---------- Opnemen en delen (TCX, te delen met Strava) ---------- */
