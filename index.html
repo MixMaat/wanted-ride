@@ -2229,7 +2229,7 @@ function buildEigenList(){
   });
 }
 function openEditor(id){
-  if(id){const c=CUSTOM.find(x=>x.id===id);ED={id,name:c.name,desc:c.desc,segs:c.segs.map(x=>({...x}))}}
+  if(id){const c=CUSTOM.find(x=>x.id===id);ED={id,name:c.name,desc:c.desc,segs:c.segs.map(x=>({...x})),geo:c.geo||null}}
   else ED={id:null,name:'',desc:'',segs:[{len:500,g:3,name:'Segment 1'}]};
   $('edTitle').textContent=id?'ROUTE BEWERKEN':'NIEUWE ROUTE';
   $('edName').value=ED.name;$('edDesc').value=ED.desc;
@@ -2287,10 +2287,17 @@ function saveEditor(){
     if(!(g>=-20&&g<=20))return gmInfo('ONGELDIGE HELLING','Een helling moet tussen −20% en +20% liggen.');
     segs.push({len,g,name:(sg.name||'').trim()||('Segment '+(segs.length+1))});
   }
-  const geoPart=ED.geo?{geo:ED.geo}:{};
-  if(ED.id){Object.assign(CUSTOM.find(x=>x.id===ED.id),{name,desc,segs},geoPart)}
+  const keepGeo=!!(ED.geo&&ED.geo.sig===segSig(segs));
+  const geoPart=keepGeo?{geo:ED.geo}:{};
+  const lostGeo=!!ED.geo&&!keepGeo;
+  if(ED.id){
+    const c=CUSTOM.find(x=>x.id===ED.id);
+    Object.assign(c,{name,desc,segs});
+    if(keepGeo)c.geo=ED.geo;else delete c.geo;
+  }
   else CUSTOM.push({id:'r'+Date.now(),name,desc,segs,...geoPart});
   saveCustom();syncRoutes();EIGEN_SEL=-1;buildEigenList();setView('eigen');
+  if(lostGeo)gmInfo('SPOOR VERWIJDERD','De segmenten zijn gewijzigd, daarom past het GPX-spoor en de kaart niet meer. Die zijn verwijderd. Importeer het GPX-bestand opnieuw als je de kaart wilt behouden.');
 }
 function deleteCustom(){
   if(EIGEN_SEL<0)return gmInfo('KIES EEN ROUTE','Kies eerst een route uit de lijst.');
@@ -2328,6 +2335,7 @@ function parseGPX(text){
   const nm=doc.querySelector('trk > name,rte > name,metadata > name');
   return {d,ele,lat,lon,name:nm?nm.textContent.trim():''};
 }
+function segSig(segs){return JSON.stringify(segs.map(x=>[+x.len,+x.g]))}
 function gpxGeo(d,ele,lat,lon){
   const total=d[d.length-1],step=25,N=Math.floor(total/step),pts=[];let j=0;
   for(let k=0;k<=N;k++){
@@ -2382,7 +2390,8 @@ function importGPX(file){
     const res=gpxSegments(r.d,r.ele);
     if(res.err)return gmInfo('ROUTE TE KORT',res.err);
     const name=r.name||file.name.replace(/\.gpx$/i,'');
-    ED={id:null,name,desc:'Geïmporteerd uit GPX',segs:res.segs,geo:gpxGeo(r.d,r.ele,r.lat,r.lon)};
+    const geo=gpxGeo(r.d,r.ele,r.lat,r.lon);geo.sig=segSig(res.segs);
+    ED={id:null,name,desc:'Geïmporteerd uit GPX',segs:res.segs,geo};
     $('edTitle').textContent='GPX-ROUTE CONTROLEREN';
     $('edName').value=ED.name;$('edDesc').value=ED.desc;
     renderSegs();setView('editor');
