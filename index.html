@@ -178,6 +178,10 @@ body.s8 .s8bar{display:flex}
 .s8w{background:#2ee6d6}.s8s{background:linear-gradient(90deg,#ff2e97,#ffe066);box-shadow:0 0 8px #ff2e97}.s8r{background:#3b1e5c}.s8c{background:#2a6bff}
 .s8mark{position:absolute;top:-5px;bottom:-5px;width:3px;background:#fff;box-shadow:0 0 8px #fff;left:0}
 .gearrow{display:flex;gap:8px;align-items:center;pointer-events:auto;margin-bottom:8px}
+.minimap{display:none;position:relative;width:min(44vw,190px);height:min(44vw,190px);margin-top:8px;border:2px solid #00e5ff;box-shadow:0 0 14px rgba(0,229,255,.4);background:rgba(5,0,15,.85);pointer-events:auto}
+.minimap canvas{width:100%;height:100%;display:block}
+.minizoom{position:absolute;right:4px;bottom:4px;display:flex;gap:4px}
+.minizoom .btn{margin:0;padding:2px 10px}
 .gbtn{margin:0;padding:6px 14px}
 .gbox{font-family:Bungee,system-ui;font-size:16px;color:var(--yellow);text-shadow:0 0 8px var(--yellow);border:1px solid var(--yellow);padding:4px 10px;background:var(--panel)}
 @media (orientation:landscape) and (max-height:600px){
@@ -221,6 +225,7 @@ body.free .stat:nth-child(4){display:none!important}
       <button class="mute" id="mute" title="Geluid aan/uit">🔊</button>
       <button class="mute" id="next" title="Volgend nummer">⏭</button>
       <button class="mute" id="abort" title="Spel afbreken">⏹ Stop</button>
+      <div class="minimap" id="mini"><canvas id="miniC"></canvas><div class="minizoom"><button class="btn" id="zin">+</button><button class="btn" id="zout">−</button></div></div>
       
       <div class="story" id="story"></div>
     </div>
@@ -1495,7 +1500,46 @@ function klimStart(){
   if(ctrl){ctrlWrite([0x08,0x01]);ctrlWrite([0x07])}
   $('story').innerHTML='';MGAME='kl';musicStart();setView('game');
 }
+let MINI={z:1};
+function miniVisible(){const r=ROUTES[KROUTE];return !!(KL.on&&KROUTE>=BUILTIN_N&&r&&r.geo&&r.geo.pts&&r.geo.pts.length>1)}
+function miniProject(pts){
+  const la0=pts.reduce((a,p)=>a+p[0],0)/pts.length,lo0=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+  const cs=Math.cos(la0*Math.PI/180);
+  return pts.map(p=>({x:(p[1]-lo0)*111320*cs,y:-(p[0]-la0)*110574}));
+}
+function drawMini(){
+  const el=$('mini');
+  const vis=miniVisible();
+  if(el.style.display!==(vis?'block':'none'))el.style.display=vis?'block':'none';
+  if(!vis)return;
+  const cv=$('miniC'),W=cv.clientWidth||170,H=cv.clientHeight||170;
+  if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
+  const c=cv.getContext('2d');c.clearRect(0,0,W,H);
+  const P=miniProject(ROUTES[KROUTE].geo.pts);
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  P.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)});
+  const span=Math.max(x1-x0,y1-y0,1),base=(Math.min(W,H)-16)/span,sc=base*MINI.z;
+  // voortgang als fractie van de routelengte (segmenten en spoor kunnen net verschillen)
+  const frac=Math.max(0,Math.min(1,KTOTAL?KL.x/KTOTAL:0));
+  const fi=frac*(P.length-1),i0=Math.floor(fi),i1=Math.min(P.length-1,i0+1),t=fi-i0;
+  const cur={x:P[i0].x+(P[i1].x-P[i0].x)*t,y:P[i0].y+(P[i1].y-P[i0].y)*t};
+  const cx=MINI.z>1?cur.x:(x0+x1)/2,cy=MINI.z>1?cur.y:(y0+y1)/2;
+  const tx=x=>W/2+(x-cx)*sc,ty=y=>H/2-(y-cy)*sc;
+  // hele route (grijs) en afgelegd deel (cyaan)
+  c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.35)';c.beginPath();
+  P.forEach((p,i)=>i?c.lineTo(tx(p.x),ty(p.y)):c.moveTo(tx(p.x),ty(p.y)));c.stroke();
+  c.strokeStyle='#00f0ff';c.shadowColor='#00f0ff';c.shadowBlur=8;c.lineWidth=3;c.beginPath();
+  for(let i=0;i<=i0;i++)i?c.lineTo(tx(P[i].x),ty(P[i].y)):c.moveTo(tx(P[i].x),ty(P[i].y));
+  c.lineTo(tx(cur.x),ty(cur.y));c.stroke();c.shadowBlur=0;
+  // positie
+  c.fillStyle='#ff2e97';c.shadowColor='#ff2e97';c.shadowBlur=12;
+  c.beginPath();c.arc(tx(cur.x),ty(cur.y),5,0,Math.PI*2);c.fill();c.shadowBlur=0;
+  $('zin').disabled=MINI.z>=8;$('zout').disabled=MINI.z<=1;
+}
+$('zin').onclick=()=>{MINI.z=Math.min(8,MINI.z*1.5)};
+$('zout').onclick=()=>{MINI.z=Math.max(1,MINI.z/1.5)};
 function klimHud(){
+  drawMini();
   const i=kSegIdx(KL.x),seg=KSEG[i];
   const segEnd=KSEG.slice(0,i+1).reduce((a,sg)=>a+sg.len,0);
   const rem=segEnd-KL.x,v=klimSpeed(S.power,KL.lg),eta=rem/Math.max(.5,v);
@@ -2126,7 +2170,7 @@ function loadCustom(){try{CUSTOM=JSON.parse(localStorage.getItem('wanted_ride_ro
 function saveCustom(){try{localStorage.setItem('wanted_ride_routes',JSON.stringify(CUSTOM))}catch(e){gmInfo('OPSLAAN MISLUKT','De route kon niet worden opgeslagen op dit toestel.')}}
 function syncRoutes(){
   ROUTES.length=BUILTIN_N;
-  CUSTOM.forEach(c=>ROUTES.push({id:c.id,name:c.name,tag:'EIGEN ROUTE',desc:c.desc,segs:c.segs,custom:true}));
+  CUSTOM.forEach(c=>ROUTES.push({id:c.id,name:c.name,tag:'EIGEN ROUTE',desc:c.desc,segs:c.segs,geo:c.geo||null,custom:true}));
 }
 function segTotals(segs){
   const km=segs.reduce((a,s)=>a+s.len,0)/1000;
@@ -2205,8 +2249,9 @@ function saveEditor(){
     if(!(g>=-20&&g<=20))return gmInfo('ONGELDIGE HELLING','Een helling moet tussen −20% en +20% liggen.');
     segs.push({len,g,name:(sg.name||'').trim()||('Segment '+(segs.length+1))});
   }
-  if(ED.id){Object.assign(CUSTOM.find(x=>x.id===ED.id),{name,desc,segs})}
-  else CUSTOM.push({id:'r'+Date.now(),name,desc,segs});
+  const geoPart=ED.geo?{geo:ED.geo}:{};
+  if(ED.id){Object.assign(CUSTOM.find(x=>x.id===ED.id),{name,desc,segs},geoPart)}
+  else CUSTOM.push({id:'r'+Date.now(),name,desc,segs,...geoPart});
   saveCustom();syncRoutes();EIGEN_SEL=-1;buildEigenList();setView('eigen');
 }
 function deleteCustom(){
@@ -2243,7 +2288,18 @@ function parseGPX(text){
   for(let i=0;i<ele.length;i++){if(isNaN(ele[i]))ele[i]=last;else last=ele[i]}
   const d=[0];for(let i=1;i<lat.length;i++)d.push(d[i-1]+hav(lat[i-1],lon[i-1],lat[i],lon[i]));
   const nm=doc.querySelector('trk > name,rte > name,metadata > name');
-  return {d,ele,name:nm?nm.textContent.trim():''};
+  return {d,ele,lat,lon,name:nm?nm.textContent.trim():''};
+}
+function gpxGeo(d,ele,lat,lon){
+  const total=d[d.length-1],step=25,N=Math.floor(total/step),pts=[];let j=0;
+  for(let k=0;k<=N;k++){
+    const t=k*step;
+    while(j<d.length-2&&d[j+1]<t)j++;
+    const span=d[j+1]-d[j],f=span>0?Math.min(1,Math.max(0,(t-d[j])/span)):0;
+    const la=lat[j]+(lat[j+1]-lat[j])*f,lo=lon[j]+(lon[j+1]-lon[j])*f,e=ele[j]+(ele[j+1]-ele[j])*f;
+    pts.push([+la.toFixed(6),+lo.toFixed(6),+e.toFixed(1)]);
+  }
+  return {step,pts};
 }
 function gpxSegments(d,ele){
   const total=d[d.length-1];
@@ -2288,14 +2344,38 @@ function importGPX(file){
     const res=gpxSegments(r.d,r.ele);
     if(res.err)return gmInfo('ROUTE TE KORT',res.err);
     const name=r.name||file.name.replace(/\.gpx$/i,'');
-    ED={id:null,name,desc:'Geïmporteerd uit GPX',segs:res.segs};
+    ED={id:null,name,desc:'Geïmporteerd uit GPX',segs:res.segs,geo:gpxGeo(r.d,r.ele,r.lat,r.lon)};
     $('edTitle').textContent='GPX-ROUTE CONTROLEREN';
     $('edName').value=ED.name;$('edDesc').value=ED.desc;
     renderSegs();setView('editor');
   };
   rd.readAsText(file);
 }
+function gpxDownload(xml,name){
+  const blob=new Blob([xml],{type:'application/gpx+xml'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')+'.gpx';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function gpxExportGeo(c){
+  const geo=c.geo,esc=t=>String(t).replace(/[<>&"]/g,ch=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[ch]));
+  let dist=0;const wpts=[];
+  c.segs.forEach(sg=>{
+    const i=Math.min(geo.pts.length-1,Math.round(dist/geo.step));
+    wpts.push({la:geo.pts[i][0],lo:geo.pts[i][1],e:geo.pts[i][2],name:sg.name});
+    dist+=sg.len;
+  });
+  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Grand Theft Bike VI" xmlns="http://www.topografix.com/GPX/1/1">\n'
+    +'<metadata><name>'+esc(c.name)+'</name><desc>'+esc(c.desc||'')+'</desc></metadata>\n'
+    +wpts.map(w=>'<wpt lat="'+w.la+'" lon="'+w.lo+'"><ele>'+w.e+'</ele><name>'+esc(w.name)+'</name></wpt>\n').join('')
+    +'<trk><name>'+esc(c.name)+'</name><trkseg>\n'
+    +geo.pts.map(p=>'<trkpt lat="'+p[0]+'" lon="'+p[1]+'"><ele>'+p[2]+'</ele></trkpt>\n').join('')
+    +'</trkseg></trk>\n</gpx>\n';
+  gpxDownload(xml,c.name);
+}
 function gpxExport(c){
+  if(c.geo&&c.geo.pts&&c.geo.pts.length)return gpxExportGeo(c);
   const step=25,pts=[],wpts=[];let h=0,dist=0,lonDeg=0;
   c.segs.forEach((sg,si)=>{
     wpts.push({lon:dist/111320,ele:h,name:sg.name});
