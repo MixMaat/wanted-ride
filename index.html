@@ -197,6 +197,8 @@ body.s8 .s8bar{display:flex}
 }
 body.klim .bar,body.klim .gaplabel,body.klim .sim,body.klim #pubtn,body.klim .s8bar{display:none!important}
 body.klim.erg .gearrow{display:none!important}
+/* liggend en lage telefoon: segmentkaarten verbergen zodat het profiel ruimte houdt */
+@media (orientation:landscape) and (max-height:520px){body.klim #klseg{display:none!important}}
 body.s8 #s8dif{display:flex!important}
 body.free #frrow{display:flex!important;flex-wrap:nowrap!important}
 body.free .gaplabel,body.free .bar,body.free #msg,body.free #pubtn{display:none!important}
@@ -1521,11 +1523,23 @@ function klimHud(){
   if(KROUTE>=BUILTIN_N)setMsg(pr<.15?'Je route is gestart. Rij je eigen tempo.':pr<.5?'Je bent op weg. Houd je cadans vast.':pr<.8?'Je bent voorbij het midden.':'Het einde van je route is in zicht.','#7cff8a');
   else setMsg(pr<.15?'Rustig de berg in. Vind je ritme.':pr<.5?'Blijf zitten en houd je cadans vast!':pr<.8?'Steil! Dit is jouw berg.':'Laatste steilte. Geef alles!','#7cff8a');
 }
+// Het profiel vult precies de ruimte tussen de onderkant van alle bovenste blokken
+// (stats, segmentkaarten, melding, routenaam) en de bovenkant van de bedieningsrij.
+function klBand(){
+  let top=0;
+  document.querySelectorAll('.stat,#msg,#sub,#klseg').forEach(e=>{
+    const r=e.getBoundingClientRect();
+    if(r.height>0&&r.width>0)top=Math.max(top,r.bottom);
+  });
+  const gr=document.querySelector('.gearrow');
+  const grR=gr?gr.getBoundingClientRect():null;
+  const bottom=grR&&grR.height>0?grR.top:h*.9;
+  return {top:top+10,bottom:bottom-12};
+}
 function klimDraw(){
   g.clearRect(0,0,w,h);
-  const top=$('msg').getBoundingClientRect().bottom+10;
-  const bottom=document.querySelector('.bottom').getBoundingClientRect().top-10;
-  const L=18,R=18,T=Math.max(top,h*.3),B=Math.max(T+120,bottom-24),PH=B-T,PW=w-L-R;
+  const band=klBand();
+  const L=18,R=18,T=Math.max(band.top,h*.2),B=Math.max(T+120,band.bottom),PH=B-T,PW=w-L-R;
   const hs=KELEV.map(p=>p.h),minH=Math.min(0,...hs)-.5,maxH=Math.max(1,...hs)*1.08;
   const X=v=>L+PW*v/KTOTAL,Y=v=>T+PH*(1-(v-minH)/(maxH-minH));
   g.fillStyle='rgba(0,0,0,.55)';g.fillRect(L-6,T-6,PW+12,PH+12);
