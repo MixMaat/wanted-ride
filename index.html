@@ -380,6 +380,7 @@ body.free .stat:nth-child(4){display:none!important}
 
 <div class="screen hidden" id="hist"><h2>HISTORIE</h2><div class="hs" id="histlist"></div><div class="row"><button class="btn" id="fhistbtn">FTP-geschiedenis</button><button class="btn" id="histback">← Terug</button></div></div>
 <div class="screen hidden" id="fhist"><h2>FTP-GESCHIEDENIS</h2><div class="hs" id="fhistlist"></div><div class="row"><button class="btn" id="fhistback">← Terug</button></div></div>
+<div id="resmodal" class="hidden" style="position:fixed;inset:0;z-index:50;background:rgba(5,0,15,.82);display:flex;align-items:center;justify-content:center;padding:14px"><div style="background:rgba(12,0,28,.97);border:3px solid #ffe066;box-shadow:0 0 28px rgba(255,224,102,.45);padding:14px;max-width:460px;width:100%;text-align:center"><div style="font-family:Bungee,system-ui,sans-serif;color:#ffe066;font-size:18px;letter-spacing:2px">RESULTAAT</div><img id="resImg" alt="" style="width:100%;margin:10px 0;border:2px solid #00e5ff"><div class="row" style="justify-content:center;gap:8px"><button class="btn" id="resShare" style="border-color:#5dff7a;color:#5dff7a">📤 Deel</button><button class="btn" id="resSave" style="border-color:#00e5ff;color:#00e5ff">💾 Opslaan</button><button class="btn" id="resClose">Sluiten</button></div></div></div>
 <div class="screen hidden" id="eigen"><div class="scene bg-start"></div><div class="sub2s">EIGEN ROUTES</div><div class="card" style="max-width:560px;font-size:12px;line-height:1.6">Maak een route met segmenten, of importeer een GPX-route en bewerk de segmenten. Let op: als je de segmenten van een GPX-route wijzigt, verdwijnen het spoor en de kaart.</div><div class="routes" id="eigenList"></div><div class="row"><button class="btn p" id="eigenStart">▶ Start</button><button class="btn" id="eigenEdit">✎ Bewerken</button><button class="btn" id="eigenDel">🗑 Verwijderen</button></div><div class="row"><button class="btn" id="eigenNew">+ Nieuwe route</button><button class="btn" id="eigenImp">📥 GPX importeren</button><button class="btn" id="eigenExp">📤 GPX exporteren</button></div><div class="row"><button class="btn" id="eigenBack">← Terug</button></div><input type="file" id="gpxFile" accept=".gpx,application/gpx+xml" style="display:none"></div>
 <div class="screen hidden" id="editor"><div class="scene bg-start"></div><div class="sub2s" id="edTitle">NIEUWE ROUTE</div><div class="card" style="max-width:560px;width:100%;text-align:left;font-size:12px"><div class="edlabel">NAAM</div><input class="inp" id="edName" maxlength="40"><div class="edlabel">OMSCHRIJVING</div><input class="inp" id="edDesc" maxlength="120"><canvas id="edCanvas" width="560" height="110" style="width:100%;height:110px;background:rgba(0,0,0,.45);display:block;margin-bottom:6px"></canvas><div id="edTotals" style="color:#ffe066;margin-bottom:8px"></div><div class="edlabel">SEGMENTEN (LENGTE IN M · HELLING IN %)</div><div id="edSegs"></div><button class="btn" id="edAdd">+ Segment</button></div><div class="row"><button class="btn p" id="edSave">💾 Opslaan</button><button class="btn" id="edCancel">Annuleren</button></div></div>
 <div class="screen hidden" id="sum"><div class="scene bg-start"></div><div class="big" id="sumTitle">SAMENVATTING</div><div class="sub2s" id="sumSub"></div><div class="sumgrid" id="sumStats"></div><div class="row"><button class="btn" id="sumWa" style="border-color:#5dff7a;color:#5dff7a">💬 Deel via WhatsApp</button><button class="btn" id="sumStrava" style="border-color:#ff8a3d;color:#ffb37a">📤 Deel met Strava</button></div><div class="row"><button class="btn p" id="sumMenu">← Terug</button></div></div>
@@ -398,7 +399,7 @@ body.free .stat:nth-child(4){display:none!important}
   <button class="btn p" id="pnew">+ Nieuw profiel</button>
   <div id="pform" class="card hidden" style="max-width:560px;width:min(94vw,560px);text-align:left;margin-top:10px">
     <div class="lbl">NAAM</div><input id="pname" class="fsel" maxlength="20" style="min-width:0;width:100%">
-    <div class="lbl">AVATAR</div><div id="pavs" class="avs"></div>
+    <div class="lbl">AVATAR</div><div id="pavs" class="avs"></div><div class="row"><button class="btn" id="pphoto">📷 Eigen foto</button><button class="btn" id="pphotoClr">✕ Emoji gebruiken</button></div><div id="pphotoPrev" style="margin:6px 0"></div><input type="file" id="pphotoFile" accept="image/*" style="display:none">
     <div class="lbl">GEWICHT (KG, OPTIONEEL)</div><input id="pkg" type="number" min="30" max="200" step="0.1" class="fsel" style="min-width:0;width:100%">
     <div class="lbl">FTP (W, OPTIONEEL NU; VERPLICHT VOOR VLUCHTEN EN SPRINT 8)</div><input id="pftp" type="number" min="50" max="600" step="1" class="fsel" style="min-width:0;width:100%">
     <div class="row"><button class="btn p" id="psave">Opslaan</button><button class="btn" id="pcancel">Annuleren</button></div>
@@ -812,6 +813,9 @@ function s8end(){
   const title=total<600?'Rookie':total<1000?'Contender':total<1400?'Street Racer':total<1800?'Sprint Specialist':'Vice City Champion';
   $('s8title').textContent=title;
   $('s8list').innerHTML='Afgemaakt · sprints gehaald: <b>'+R.filter(r=>r.avg>=r.tg).length+' van 8</b><br>Totale score: <b>'+total+'</b> · gem. sprintvermogen '+avgAll+' W · piek '+peakAll+' W<br>'+(best?'Beste ronde: '+best.n+' ('+best.score+' pt) · minst sterke: '+worst.n+' ('+worst.score+' pt)<br>':'')+R.map(r=>'Ronde '+r.n+': '+r.avg+' W gem · '+r.peak+' W piek · doel '+r.tg+' W · '+r.score+' pt').join('<br>');
+  const gehaald=R.filter(r=>r.avg>=r.tg).length;
+  const sp8={title:'Sprint 8',sub:title,big:total+' PT',accent:'#ffe066',stats:[['SPRINTS GEHAALD',gehaald+' VAN 8'],['GEM. SPRINTVERMOGEN',avgAll+' W'],['PIEK',peakAll+' W'],['AFGEMAAKT','JA']],profile:ACTIVE?ACTIVE.name:'',avatar:ACTIVE?ACTIVE.avatar:'🚴',photo:ACTIVE?(ACTIVE.photo||null):null,date:new Date().toISOString().slice(0,10),txt:'🏁 *Grand Theft Bike VI*\n💥 *Sprint 8* afgemaakt, *'+gehaald+' van 8* sprints gehaald\n🏆 '+title+' · score '+total+' pt\n\nKun jij het beter? https://mixmaat.github.io/wanted-ride/'};
+  setTimeout(()=>openSpec(sp8),1800);
   setView('s8res');
 }
 const S8CROWD=[['👷',''],['🧑','‍🎓'],['🧑','‍💼'],['🧑','‍🏫'],['🤸',''],['🧘','']];
@@ -1217,7 +1221,154 @@ let lastFtpTest=null;
 /* ---------- Profielen: meerdere profielen op één apparaat, elk met eigen data ---------- */
 const PKEY='wanted_ride_profiles';
 const AVATARS=['🚴','🏃','🧑','🧔','👩','👨','🦸','🤠','🥷','🦊','🐯','🦁','🐺','🚀'];
-let PROFS=[],ACTIVE=null,avatarSel='🚴',editing=null,cameFrom='apps';
+let PROFS=[],ACTIVE=null,avatarSel='🚴',avatarPhoto=null,editing=null,cameFrom='apps';
+const PRKEY='wanted_ride_pr';
+function prLoad(){try{return JSON.parse(localStorage.getItem(PRKEY)||'{}')}catch(e){return {}}}
+function prSave(o){try{localStorage.setItem(PRKEY,JSON.stringify(o))}catch(e){}}
+function routeResult(){
+  const r=ROUTES[KROUTE],m=metrics({rec:REC.slice()}),t=Math.round(m.dur);
+  const key=(ACTIVE?ACTIVE.id:'x')+'|'+(r.custom?'eigen:'+r.id:'standaard:'+r.name);
+  const pr=prLoad(),best=pr[key]?pr[key].t:null;
+  let txt2,isPR=false;
+  if(best==null)txt2='EERSTE KEER GEFINISHT';
+  else if(t<best){txt2='NIEUW PERSOONLIJK RECORD!';isPR=true}
+  else txt2='PERSOONLIJK BEST: '+frClock(best);
+  if(best==null||t<best){pr[key]={t,date:new Date().toISOString().slice(0,10)};prSave(pr)}
+  const seg=segTotals(r.segs);
+  return {title:r.name,t,km:m.km,asc:seg.asc,avgP:m.avg,best:best==null?t:Math.min(best,t),isPR,txt2,
+    profile:ACTIVE?ACTIVE.name:'',avatar:ACTIVE?ACTIVE.avatar:'🚴',photo:ACTIVE?(ACTIVE.photo||null):null,
+    date:new Date().toISOString().slice(0,10)};
+}
+let RES_CANVAS=null,RES_TEXT='';
+function drawShareCard(rr){
+  return new Promise(resolve=>{
+    const cv=document.createElement('canvas');cv.width=1080;cv.height=1080;
+    const c=cv.getContext('2d');
+    const bg=c.createLinearGradient(0,0,0,1080);
+    bg.addColorStop(0,'#0a0016');bg.addColorStop(.6,'#3a0f4f');bg.addColorStop(1,'#ff5fa2');
+    c.fillStyle=bg;c.fillRect(0,0,1080,1080);
+    c.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<90;i++)c.fillRect((i*197)%1080,(i*113)%420,3,3);
+    c.textAlign='center';c.textBaseline='middle';
+    c.font='bold 54px Bungee, system-ui, sans-serif';c.fillStyle='#ffe066';c.shadowColor='#ff2e97';c.shadowBlur=24;
+    c.fillText('GRAND THEFT BIKE VI',540,80);c.shadowBlur=0;
+    const finish=()=>{
+      c.fillStyle='#ffffff';c.font='bold 46px Bungee, system-ui, sans-serif';c.fillText(String(rr.title).toUpperCase(),540,520);
+      c.fillStyle=rr.isPR?'#5dff7a':'#ffe066';c.font='30px Bungee, system-ui, sans-serif';c.fillText(rr.txt2,540,580);
+      c.fillStyle='#00f0ff';c.shadowColor='#00f0ff';c.shadowBlur=20;c.font='bold 150px Bungee, system-ui, sans-serif';c.fillText(frClock(rr.t),540,720);c.shadowBlur=0;
+      const stats=[['AFSTAND',rr.km.toFixed(2)+' KM'],['STIJGING',rr.asc+' M'],['GEM. VERMOGEN',Math.round(rr.avgP)+' W'],['PERSOONLIJK BEST',frClock(rr.best)]];
+      stats.forEach((st,i)=>{
+        const x=i%2?760:320,y=830+Math.floor(i/2)*110;
+        c.fillStyle='#aaaaaa';c.font='24px Bungee, system-ui, sans-serif';c.fillText(st[0],x,y);
+        c.fillStyle='#ffffff';c.font='bold 44px Bungee, system-ui, sans-serif';c.fillText(st[1],x,y+46);
+      });
+      c.fillStyle='#e6e6e6';c.font='28px Bungee, system-ui, sans-serif';c.fillText((rr.profile||'Speler')+' · '+rr.date,540,1040);
+      c.fillStyle='#aaaaaa';c.font='20px sans-serif';c.fillText('mixmaat.github.io/wanted-ride',540,1070);
+      resolve(cv);
+    };
+    if(rr.photo){
+      const im=new Image();
+      im.onload=()=>{c.save();c.beginPath();c.arc(540,240,120,0,Math.PI*2);c.clip();c.drawImage(im,420,120,240,240);c.restore();c.strokeStyle='#00e5ff';c.lineWidth=6;c.beginPath();c.arc(540,240,120,0,Math.PI*2);c.stroke();finish()};
+      im.onerror=finish;im.src=rr.photo;
+    }else{
+      c.font='170px serif';c.fillText(rr.avatar||'🚴',540,240);finish();
+    }
+  });
+}
+async function openResult(rr){
+  RES_CANVAS=await drawShareCard(rr);
+  RES_TEXT='🏁 *Grand Theft Bike VI*\n'+(rr.isPR?'🏆 ':'🚴 ')+'*'+rr.title+'* voltooid in *'+frClock(rr.t)+'*\n'+rr.txt2+'\n📏 '+rr.km.toFixed(2)+' km · ⛰️ '+rr.asc+' m\n\nKun jij het beter? https://mixmaat.github.io/wanted-ride/';
+  $('resImg').src=RES_CANVAS.toDataURL('image/png');
+  $('resmodal').classList.remove('hidden');
+}
+function drawSpecCard(sp){
+  return new Promise(resolve=>{
+    const cv=document.createElement('canvas');cv.width=1080;cv.height=1080;
+    const c=cv.getContext('2d');
+    const bg=c.createLinearGradient(0,0,0,1080);
+    bg.addColorStop(0,'#0a0016');bg.addColorStop(.6,'#3a0f4f');bg.addColorStop(1,'#ff5fa2');
+    c.fillStyle=bg;c.fillRect(0,0,1080,1080);
+    c.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<90;i++)c.fillRect((i*197)%1080,(i*113)%420,3,3);
+    c.textAlign='center';c.textBaseline='middle';
+    c.font='bold 54px Bungee, system-ui, sans-serif';c.fillStyle='#ffe066';c.shadowColor='#ff2e97';c.shadowBlur=24;
+    c.fillText('GRAND THEFT BIKE VI',540,80);c.shadowBlur=0;
+    const finish=()=>{
+      c.fillStyle='#ffffff';c.font='bold 46px Bungee, system-ui, sans-serif';c.fillText(String(sp.title).toUpperCase(),540,520);
+      c.fillStyle=sp.accent||'#ffe066';c.font='30px Bungee, system-ui, sans-serif';c.fillText(String(sp.sub).toUpperCase(),540,580);
+      c.fillStyle='#00f0ff';c.shadowColor='#00f0ff';c.shadowBlur=20;c.font='bold 130px Bungee, system-ui, sans-serif';c.fillText(sp.big,540,720);c.shadowBlur=0;
+      sp.stats.forEach((st,i)=>{
+        const x=i%2?760:320,y=830+Math.floor(i/2)*110;
+        c.fillStyle='#aaaaaa';c.font='24px Bungee, system-ui, sans-serif';c.fillText(st[0],x,y);
+        c.fillStyle='#ffffff';c.font='bold 40px Bungee, system-ui, sans-serif';c.fillText(st[1],x,y+46);
+      });
+      c.fillStyle='#e6e6e6';c.font='28px Bungee, system-ui, sans-serif';c.fillText((sp.profile||'Speler')+' · '+sp.date,540,1040);
+      c.fillStyle='#aaaaaa';c.font='20px sans-serif';c.fillText('mixmaat.github.io/wanted-ride',540,1070);
+      resolve(cv);
+    };
+    if(sp.photo){
+      const im=new Image();
+      im.onload=()=>{c.save();c.beginPath();c.arc(540,240,120,0,Math.PI*2);c.clip();c.drawImage(im,420,120,240,240);c.restore();c.strokeStyle='#00e5ff';c.lineWidth=6;c.beginPath();c.arc(540,240,120,0,Math.PI*2);c.stroke();finish()};
+      im.onerror=finish;im.src=sp.photo;
+    }else{
+      c.font='170px serif';c.fillText(sp.avatar||'🚴',540,240);finish();
+    }
+  });
+}
+async function openSpec(sp){
+  RES_CANVAS=await drawSpecCard(sp);
+  RES_TEXT=sp.txt;
+  $('resImg').src=RES_CANVAS.toDataURL('image/png');
+  $('resmodal').classList.remove('hidden');
+}
+function ftpSpec(v,prev,isRamp){
+  const kg=ACTIVE&&ACTIVE.kg?ACTIVE.kg:null;
+  const diff=prev==null?null:v-prev;
+  const sub=prev==null?'EERSTE FTP-METING':(diff>0?'FTP OMHOOG':diff<0?'FTP OMLAAG':'FTP GELIJK');
+  const accent=diff!=null&&diff>0?'#5dff7a':'#ffe066';
+  return {title:'FTP-test',sub,big:v+' W',accent,
+    stats:[['VORIGE FTP',prev==null?'–':prev+' W'],['VERSCHIL',diff==null?'–':(diff>0?'+':'')+diff+' W'],['W/KG',kg?(v/kg).toFixed(2)+' W/kg':'–'],['METHODE',isRamp?'ERG-RAMP':'ERG-TEST']],
+    profile:ACTIVE?ACTIVE.name:'',avatar:ACTIVE?ACTIVE.avatar:'🚴',photo:ACTIVE?(ACTIVE.photo||null):null,date:new Date().toISOString().slice(0,10),
+    txt:'🏁 *Grand Theft Bike VI*\n⚡ *FTP-test*: *'+v+' W*'+(prev==null?'':' (vorig: '+prev+' W)')+'\n\nKun jij het beter? https://mixmaat.github.io/wanted-ride/'};
+}
+function resBlob(cb){RES_CANVAS.toBlob(cb,'image/png')}
+function resSave(){
+  resBlob(b=>{
+    const url=URL.createObjectURL(b);const a=document.createElement('a');
+    a.href=url;a.download='gtb6-resultaat-'+new Date().toISOString().slice(0,10)+'.png';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+}
+function resShare(){
+  if(!RES_CANVAS)return;
+  resBlob(b=>{
+    const file=new File([b],'gtb6-resultaat.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:'Grand Theft Bike VI',text:RES_TEXT}).catch(()=>{});
+    }else if(navigator.share){
+      navigator.share({text:RES_TEXT}).catch(()=>{});
+    }else resSave();
+  });
+}
+$('resShare').onclick=resShare;
+$('resSave').onclick=resSave;
+$('resClose').onclick=()=>$('resmodal').classList.add('hidden');
+function readPhoto(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      const c=document.createElement('canvas');c.width=c.height=160;
+      const x=c.getContext('2d'),m=Math.min(im.width,im.height);
+      x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);
+      avatarPhoto=c.toDataURL('image/jpeg',.85);renderAvs();
+    };
+    im.onerror=()=>gmInfo('FOTO NIET GELEZEN','Dit bestand kan niet als foto worden gebruikt.');
+    im.src=String(rd.result);
+  };
+  rd.readAsDataURL(file);
+}
+$('pphoto').onclick=()=>{$('pphotoFile').value='';$('pphotoFile').click()};
+$('pphotoFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)readPhoto(f)};
+$('pphotoClr').onclick=()=>{avatarPhoto=null;renderAvs()};
 function saveProfiles(){try{localStorage.setItem(PKEY,JSON.stringify(PROFS))}catch(e){}}
 function loadProfiles(){
   try{PROFS=JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){PROFS=[]}
@@ -1245,11 +1396,12 @@ function syncFtpLabels(){
   if($('s8ftpv'))$('s8ftpv').textContent=t;
 }
 function renderAvs(){
-  $('pavs').innerHTML=AVATARS.map(a=>'<div class="av'+(a===avatarSel?' sel':'')+'" onclick="avatarSel=\''+a+'\';renderAvs()">'+a+'</div>').join('');
+  $('pphotoPrev').innerHTML=avatarPhoto?'<img src="'+avatarPhoto+'" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid #00e5ff">':'';
+  $('pavs').innerHTML=AVATARS.map(a=>'<div class="av'+(a===avatarSel?' sel':'')+'" onclick="avatarSel=\''+a+'\';avatarPhoto=null;renderAvs()">'+a+'</div>').join('');
 }
 function renderProfiles(){
   $('plist').innerHTML=PROFS.map(p=>'<div class="pcard'+(ACTIVE&&ACTIVE.id===p.id?' on':'')+'" onclick="pickProfile(\''+p.id+'\')"><span class="pdel" title="Profiel wissen" onclick="event.stopPropagation();deleteProfile(\''+p.id+'\')">✕</span>'+
-    '<div class="pav">'+p.avatar+'</div><div class="pname">'+p.name.replace(/[<>&"']/g,'')+'</div></div>').join('');
+    (p.photo?'<img class="pav" src="'+p.photo+'" style="width:56px;height:56px;object-fit:cover;border-radius:10px">':'<div class="pav">'+p.avatar+'</div>')+'<div class="pname">'+p.name.replace(/[<>&"']/g,'')+'</div></div>').join('');
   $('pback').classList.toggle('hidden',!ACTIVE);
 }
 function pickProfile(id){setActive(id);setView('main')}
@@ -1259,6 +1411,7 @@ function openPform(p){
   $('pkg').value=p&&p.kg?p.kg:'';
   $('pftp').value=p&&p.ftpSet?p.ftp:'';
   avatarSel=p?p.avatar:'🚴';
+  avatarPhoto=p?(p.photo||null):null;
   renderAvs();
   $('pform').classList.remove('hidden');$('pnew').classList.add('hidden');
 }
@@ -1269,7 +1422,7 @@ function saveProfileForm(){
   const kg=+$('pkg').value,ftp=+$('pftp').value;
   let p=editing;
   if(!p){p={id:'p'+Date.now(),name:name,avatar:avatarSel,kg:null,ftp:null,ftpSet:false};PROFS.push(p)}
-  p.name=name;p.avatar=avatarSel;
+  p.name=name;p.avatar=avatarSel;p.photo=avatarPhoto||null;
   p.kg=kg>=30&&kg<=200?Math.round(kg*10)/10:null;
   if(ftp>=50&&ftp<=600){p.ftp=Math.round(ftp);p.ftpSet=true}
   saveProfiles();
@@ -1440,7 +1593,7 @@ function klimUpdate(dt){
   KL.lg+=step;
   KL.x=Math.min(KTOTAL,KL.x+klimSpeed(S.power,KL.lg)*dt);
   klimSend(dt);
-  if(KL.x>=KTOTAL){celebrate('finish','ROUTE VOLTOOID!');KL.done=true;KL.on=false;S.running=false;setMsg('🏁 Top gehaald op '+ROUTES[KROUTE].name+'!','#ffe066');try{ctrlWrite([0x08,0x01])}catch(e){}}
+  if(KL.x>=KTOTAL){const rr=routeResult();celebrate('finish','ROUTE VOLTOOID!',rr.txt2);KL.done=true;KL.on=false;S.running=false;setMsg('🏁 Top gehaald op '+ROUTES[KROUTE].name+'!','#ffe066');try{ctrlWrite([0x08,0x01])}catch(e){}setTimeout(()=>openResult(rr),1800)}
 }
 function klimSend(dt){
   if(!ctrl)return;
@@ -1468,9 +1621,9 @@ function klimStart(){
   if(ctrl){ctrlWrite([0x08,0x01]);ctrlWrite([0x07])}
   $('story').innerHTML='';MGAME='kl';musicStart();setView('game');
 }
-const CELE={parts:[],t:0,dur:0,banner:'',on:false,last:0,raf:null};
+const CELE={parts:[],t:0,dur:0,banner:'',banner2:'',on:false,last:0,raf:null};
 const CELE_EMO=['🎉','🎊','🥳','✨','🎆','⭐','🔥','💥','🏆','😄','🙌'];
-function celebrate(level,txt){
+function celebrate(level,txt,txt2){
   const cfg={small:{bursts:2,per:16,dur:1.8},finish:{bursts:4,per:28,dur:3.4},big:{bursts:7,per:36,dur:5}}[level];
   if(!cfg)return;
   const cv=$('cele');cv.width=innerWidth;cv.height=innerHeight;
@@ -1482,7 +1635,7 @@ function celebrate(level,txt){
       CELE.parts.push({x:bx,y:by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-120,e:CELE_EMO[Math.floor(Math.random()*CELE_EMO.length)],sz:18+Math.random()*16,t0,life:1.2+Math.random()*1.2});
     }
   }
-  CELE.dur=cfg.dur;CELE.banner=txt||'';CELE.t=0;CELE.on=true;CELE.last=performance.now();
+  CELE.dur=cfg.dur;CELE.banner=txt||'';CELE.banner2=txt2||'';CELE.t=0;CELE.on=true;CELE.last=performance.now();
   if(!CELE.raf)CELE.raf=requestAnimationFrame(celeFrame);
 }
 function celeFrame(now){
@@ -1504,6 +1657,7 @@ function celeFrame(now){
     const a=Math.min(1,CELE.t*2,(CELE.dur-CELE.t)*2);
     if(a>0){c2.globalAlpha=a;c2.font='28px Bungee, system-ui, sans-serif';c2.fillStyle='#ffe066';c2.shadowColor='#ff2e97';c2.shadowBlur=18;c2.textAlign='center';c2.textBaseline='middle';c2.fillText(CELE.banner,cv.width/2,cv.height*.4);c2.shadowBlur=0;c2.globalAlpha=1}
   }
+  if(CELE.banner2){const a2=Math.min(1,CELE.t*2,(CELE.dur-CELE.t)*2);if(a2>0){c2.globalAlpha=a2;c2.font='18px Bungee, system-ui, sans-serif';c2.fillStyle='#5dff7a';c2.textAlign='center';c2.textBaseline='middle';c2.fillText(CELE.banner2,cv.width/2,cv.height*.4+42);c2.globalAlpha=1}}
   CELE.raf=requestAnimationFrame(celeFrame);
 }
 // overlap-controle: op kleine of liggende schermen worden minder belangrijke blokken verborgen
@@ -1836,7 +1990,9 @@ function ftpEnd(save){
   if(save&&FT.n>0&&(!isRamp||RT.last>0)){
     celebrate('finish','FTP-TEST VOLTOOID!');
     const v=isRamp?Math.round(RT.last*.75):Math.round(FT.sum/FT.n*.95);
+    const prevFtp=(ACTIVE&&ACTIVE.ftpSet&&ACTIVE.ftp)?ACTIVE.ftp:null;
     SFX.escape();addFTPH(v);logAdd({type:'test',ftp:v,last:RT.last});lastFtpTest=v;$('useFtp').classList.remove('hidden');
+    setTimeout(()=>openSpec(ftpSpec(v,prevFtp,isRamp)),1800);
     $('ftpres').textContent='Gemeten FTP: '+v+' W · vul dit zelf in op het startscherm';
   }else{
     $('ftpres').textContent='Test afgebroken, FTP niet gewijzigd';
