@@ -203,8 +203,23 @@ body.s8 .s8bar{display:flex}
 }
 body.klim .bar,body.klim .gaplabel,body.klim .sim,body.klim #pubtn,body.klim .s8bar{display:none!important}
 body.klim.erg .gearrow{display:none!important}
+#cele{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.fit-hide{display:none!important}
 /* liggend en lage telefoon: segmentkaarten verbergen zodat het profiel ruimte houdt */
 @media (orientation:landscape) and (max-height:520px){body.klim #klseg{display:none!important}}
+/* Liggend: twee kolommen. Alleen posities en ruimte veranderen; lettergroottes blijven gelijk. */
+@media (orientation:landscape){
+  .hud{padding:calc(6px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
+  .top{gap:10px}
+  .lcol{width:40%}
+  .minimap{width:min(20vw,150px);height:min(20vw,150px);margin-top:4px}
+  .top > div:last-child{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+  .top > div:last-child .stat{margin:0}
+  .bottom{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 8px}
+  .bottom > .gaplabel,.bottom > .bar,.bottom > .s8bar{flex:1 1 100%}
+  .bottom > .gearrow{margin-bottom:0}
+  #pubtn{margin:0 0 0 auto!important}
+}
 body.s8 #s8dif{display:flex!important}
 body.free #frrow{display:flex!important;flex-wrap:nowrap!important}
 body.free .gaplabel,body.free .bar,body.free #msg,body.free #pubtn{display:none!important}
@@ -218,6 +233,7 @@ body.free .stat:nth-child(4){display:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
+<canvas id="cele"></canvas>
 
 <div class="hud" id="hud">
   <div class="top">
@@ -786,6 +802,7 @@ function s8next(){
   if(ph==='cool'){s8end()}
 }
 function s8end(){
+  celebrate('big','SPRINT 8 VOLTOOID!');
   S8.on=false;S.running=false;
   ctrlWrite([0x08,0x01]);musicStop();document.body.classList.remove('s8');recStop(true);logS8();
   const R=S8.res,total=Math.round(S8.score);
@@ -871,6 +888,7 @@ function s8endSprint(){
   const avg=S8.sum/Math.max(.001,S8.sprintT),tg=s8tgt2(),r=avg/tg;
   const scr=Math.round(avg/FTP*100*S8CFG.wAvg+(avg>=tg?S8CFG.bonus:0)+S8.peak/FTP*S8CFG.wPeak);
   S8.res.push({n:S8.sprint,avg:Math.round(avg),peak:Math.round(S8.peak),tg:tg,score:scr});
+  if(Math.round(avg)>=tg)celebrate('small','SPRINT GEWONNEN!');
   S8.score+=scr;
   S8.oppExit=true;S8.exitDir=S8.off>=0?1:-1;S8.flash=0;
   S8.prepped=false;
@@ -1422,7 +1440,7 @@ function klimUpdate(dt){
   KL.lg+=step;
   KL.x=Math.min(KTOTAL,KL.x+klimSpeed(S.power,KL.lg)*dt);
   klimSend(dt);
-  if(KL.x>=KTOTAL){KL.done=true;KL.on=false;S.running=false;setMsg('🏁 Top gehaald op '+ROUTES[KROUTE].name+'!','#ffe066');try{ctrlWrite([0x08,0x01])}catch(e){}}
+  if(KL.x>=KTOTAL){celebrate('finish','ROUTE VOLTOOID!');KL.done=true;KL.on=false;S.running=false;setMsg('🏁 Top gehaald op '+ROUTES[KROUTE].name+'!','#ffe066');try{ctrlWrite([0x08,0x01])}catch(e){}}
 }
 function klimSend(dt){
   if(!ctrl)return;
@@ -1450,6 +1468,65 @@ function klimStart(){
   if(ctrl){ctrlWrite([0x08,0x01]);ctrlWrite([0x07])}
   $('story').innerHTML='';MGAME='kl';musicStart();setView('game');
 }
+const CELE={parts:[],t:0,dur:0,banner:'',on:false,last:0,raf:null};
+const CELE_EMO=['🎉','🎊','🥳','✨','🎆','⭐','🔥','💥','🏆','😄','🙌'];
+function celebrate(level,txt){
+  const cfg={small:{bursts:2,per:16,dur:1.8},finish:{bursts:4,per:28,dur:3.4},big:{bursts:7,per:36,dur:5}}[level];
+  if(!cfg)return;
+  const cv=$('cele');cv.width=innerWidth;cv.height=innerHeight;
+  CELE.parts=[];
+  for(let b=0;b<cfg.bursts;b++){
+    const bx=innerWidth*(.15+.7*Math.random()),by=innerHeight*(.12+.45*Math.random()),t0=b*(cfg.dur/cfg.bursts)*.6;
+    for(let i=0;i<cfg.per;i++){
+      const a=Math.random()*Math.PI*2,sp=120+Math.random()*340;
+      CELE.parts.push({x:bx,y:by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-120,e:CELE_EMO[Math.floor(Math.random()*CELE_EMO.length)],sz:18+Math.random()*16,t0,life:1.2+Math.random()*1.2});
+    }
+  }
+  CELE.dur=cfg.dur;CELE.banner=txt||'';CELE.t=0;CELE.on=true;CELE.last=performance.now();
+  if(!CELE.raf)CELE.raf=requestAnimationFrame(celeFrame);
+}
+function celeFrame(now){
+  CELE.raf=null;
+  const cv=$('cele'),c2=cv.getContext('2d');
+  const dt=Math.min(.05,(now-CELE.last)/1000);CELE.last=now;CELE.t+=dt;
+  c2.clearRect(0,0,cv.width,cv.height);
+  if(CELE.t>CELE.dur){CELE.on=false;CELE.parts=[];return}
+  for(const p of CELE.parts){
+    if(CELE.t<p.t0)continue;
+    const lt=CELE.t-p.t0;if(lt>p.life)continue;
+    p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;
+    c2.globalAlpha=Math.max(0,1-lt/p.life);
+    c2.font=Math.round(p.sz)+'px serif';c2.textAlign='center';c2.textBaseline='middle';
+    c2.fillText(p.e,p.x,p.y);
+  }
+  c2.globalAlpha=1;
+  if(CELE.banner){
+    const a=Math.min(1,CELE.t*2,(CELE.dur-CELE.t)*2);
+    if(a>0){c2.globalAlpha=a;c2.font='28px Bungee, system-ui, sans-serif';c2.fillStyle='#ffe066';c2.shadowColor='#ff2e97';c2.shadowBlur=18;c2.textAlign='center';c2.textBaseline='middle';c2.fillText(CELE.banner,cv.width/2,cv.height*.4);c2.shadowBlur=0;c2.globalAlpha=1}
+  }
+  CELE.raf=requestAnimationFrame(celeFrame);
+}
+// overlap-controle: op kleine of liggende schermen worden minder belangrijke blokken verborgen
+const FIT_OPT=['klseg','story','mini','sub','msg'];
+const FIT_SEL='#hud .stat,#hud #klseg,#hud #msg,#hud #sub,#hud #mini,#hud .lcol .wanted,#hud .lcol .wlabel,#hud .lcol .mute,#hud #story,#hud .gearrow';
+function fitVisible(e){const r=e.getBoundingClientRect();return !e.classList.contains('fit-hide')&&r.height>0&&r.width>0}
+function fitOverlap(a,b){const A=a.getBoundingClientRect(),B=b.getBoundingClientRect();return A.left<B.right-2&&B.left<A.right-2&&A.top<B.bottom-2&&B.top<A.bottom-2}
+function fitHud(){
+  if(!(S.running||KL.on||S8.on||FR.on))return;
+  for(let guard=0;guard<12;guard++){
+    const items=[...document.querySelectorAll(FIT_SEL)].filter(fitVisible);
+    let hide=null;
+    outer:for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+      if(fitOverlap(items[i],items[j])){
+        const c=[items[i],items[j]].filter(x=>FIT_OPT.includes(x.id));
+        if(c.length){c.sort((p,q)=>FIT_OPT.indexOf(p.id)-FIT_OPT.indexOf(q.id));hide=c[0];break outer}
+      }
+    }
+    if(!hide)break;
+    hide.classList.add('fit-hide');
+  }
+}
+window.addEventListener('resize',()=>document.querySelectorAll('.fit-hide').forEach(e=>e.classList.remove('fit-hide')));
 let MINI={z:null,cur:null};
 const TILE_CACHE=new Map();
 function miniVisible(){const r=ROUTES[KROUTE];return !!(KL.on&&KROUTE>=BUILTIN_N&&r&&r.geo&&r.geo.pts&&r.geo.pts.length>1&&r.geo.sig===segSig(r.segs))}
@@ -1757,6 +1834,7 @@ function ftpEnd(save){
   const isRamp=RAMP;RAMP=false;FT.on=false;musicStop();if(isRamp)ctrlWrite([0x08,0x01]);recStop(true);
   $('fstart').classList.remove('hidden');$('fstop').classList.add('hidden');
   if(save&&FT.n>0&&(!isRamp||RT.last>0)){
+    celebrate('finish','FTP-TEST VOLTOOID!');
     const v=isRamp?Math.round(RT.last*.75):Math.round(FT.sum/FT.n*.95);
     SFX.escape();addFTPH(v);logAdd({type:'test',ftp:v,last:RT.last});lastFtpTest=v;$('useFtp').classList.remove('hidden');
     $('ftpres').textContent='Gemeten FTP: '+v+' W · vul dit zelf in op het startscherm';
@@ -1872,6 +1950,7 @@ function draw(){
 /* ---------- HUD ---------- */
 function setMsg(t,c){const m=$('msg');m.textContent=t;m.style.color=c;m.style.textShadow=`0 0 12px ${c}`}
 function hud(){
+  fitHud();
   if(!S8.on){$('plbl').textContent='% FTP';$('pw').style.color='';$('cd').style.color='';$('pct').style.color=''}
   if(FR.on){frHud();return}
   if(KL.on){klimHud();return}
