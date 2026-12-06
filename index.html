@@ -225,7 +225,7 @@ body.online .chatbox{display:flex}
 .chatbar input{flex:1;min-width:0;background:#0a0016;color:#fff;border:1px solid #00e5ff;padding:8px;font:inherit;font-size:14px}
 .chatbar .btn{margin:0;padding:6px 10px}
 .chatMe{color:#00e5ff;font-size:13px;line-height:1.4}
-#vlBottom{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:110px;width:min(94vw,560px);z-index:38;pointer-events:none}
+#vlBottom{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:150px;width:min(94vw,560px);z-index:38;pointer-events:none}
 body.vl #vlBottom{display:block}
 .vlmeter{display:flex;gap:6px;align-items:center;font-size:11px;color:#ffe066}
 .vlbar{flex:1;height:10px;background:#111;border:1px solid #00e5ff}
@@ -2828,6 +2828,23 @@ function onlVlStart(){
   goPrep();
 }
 let VL=null,VL_GO=false;
+let VLFX={spd:{mul:1,until:0},res:{mul:1,until:0}};
+function vlSpdMul(){return (VL&&Date.now()<VLFX.spd.until)?VLFX.spd.mul:1}
+function vlResMul(){return (VL&&Date.now()<VLFX.res.until)?VLFX.res.mul:1}
+function vlSetFx(kind,mul,ms){VLFX[kind]={mul,until:Date.now()+ms}}
+function vlFxReset(){VLFX={spd:{mul:1,until:0},res:{mul:1,until:0}}}
+// Effect voor de speler die de power-up activeert
+function vlApplyOwn(k){
+  if(k==='adr')vlSetFx('spd',1.08,8000);
+  if(k==='sir')vlSetFx('spd',1.10,8000);
+  if(k==='bin')FR.x+=100;
+  if(k==='ster'){const rd=vlRemoteD();if(rd!=null&&rd-FR.x>1)FR.x=Math.min(FR.x+75,rd-1)}
+}
+// Effect voor de tegenstander, alleen als hij het doelwit is
+function vlApplyRemote(k){
+  if(k==='rook'&&VL&&VL.role==='pol')vlSetFx('res',1.05,12000);
+  if(k==='weg'&&VL&&VL.role==='cri')vlSetFx('res',1.05,12000);
+}
 function goPrep(){
   if(VL)vlStopRace();
   VL_GO=false;
@@ -2862,7 +2879,7 @@ function vlStartRace(p){
     setTimeout(()=>{if(VL&&!VL.ended)S.paused=true},Math.max(0,p.at-Date.now())+5);
     setTimeout(()=>{if(VL&&!VL.ended&&VL.role==='pol')S.paused=false},Math.max(0,VL.policeStart-Date.now()));
   }
-  vlPuReset();document.body.classList.add('vl');
+  vlPuReset();vlFxReset();document.body.classList.add('vl');
   VL.tickT=setInterval(vlTick,250);
 }
 function vlRemoteD(){
@@ -2903,7 +2920,8 @@ function vlPuStep(now,dt,watts){
         VLP.energy-=pu.cost;VLP.reserved-=pu.cost;
         VLP.slots[a.i]={effUntil:now+pu.eff*1000,cdUntil:now+pu.cd*1000};
         VLP.attempt=null;
-        onlineSend('vlpu',{id:ONL.id,msg:pu.msg});
+        vlApplyOwn(pu.k);
+        onlineSend('vlpu',{id:ONL.id,k:pu.k,msg:pu.msg});
       }
     }else{
       VLP.reserved-=pu.cost;VLP.attempt=null;   // afgebroken: energie blijft staan
@@ -2978,6 +2996,7 @@ function vlShowEnd(dat){
   setView('vlend');
 }
 function vlStopRace(){
+  vlFxReset();
   document.body.classList.remove('vl');
   if(VL){clearInterval(VL.tickT);VL=null}
   clearInterval(ONL.timer);clearInterval(ONL.gapT);
@@ -3020,7 +3039,7 @@ function onlineJoin(code,host){
   ONL.ch.on('broadcast',{event:'vlready'},({payload})=>{if(ONL.vl)ONL.vl.ready[payload.id]=true;vlUpdateReady()});
   ONL.ch.on('broadcast',{event:'vlgo'},({payload})=>{if(!ONL.host)vlStartRace(payload)});
   ONL.ch.on('broadcast',{event:'vlend'},({payload})=>{if(!ONL.host)vlShowEnd(payload)});
-  ONL.ch.on('broadcast',{event:'vlpu'},({payload})=>{if(payload.id!==ONL.id)vlOnPu(payload.msg)});
+  ONL.ch.on('broadcast',{event:'vlpu'},({payload})=>{if(payload.id!==ONL.id){vlOnPu(payload.msg);vlApplyRemote(payload.k)}});
   ONL.ch.on('broadcast',{event:'start'},({payload})=>{onlineCountdown(payload)});
   ONL.ch.on('broadcast',{event:'chat'},({payload})=>{if(payload.id!==ONL.id)chatAdd('you',whoOf(payload.id),payload.e,payload.t)});
   ONL.ch.on('broadcast',{event:'leave'},({payload})=>{
@@ -3234,7 +3253,7 @@ function frSend(dt,force){
   if(!ctrl)return;
   FR.simT-=dt;if(!force&&FR.simT>0)return;FR.simT=.5;
   if(!FR.simStarted){ctrlWrite([0x07]);FR.simStarted=true}
-  FR.eff=Math.max(-20,Math.min(20,(FR.grade+frGearOff())*(ONL.slip?.7:1)));
+  FR.eff=Math.max(-20,Math.min(20,(FR.grade+frGearOff())*(ONL.slip?.7:1)*vlResMul()));
   const v=Math.round(FR.eff*100);
   ctrlWrite([0x11,0,0,v&255,(v>>8)&255,0x33,0x33]);
 }
@@ -3265,7 +3284,7 @@ function frSpawn(){
 function frUpdate(dt){
   const eff=FR.grade+frGearOff();
   const v=S.live?((S.speed!=null&&S.speed>0)?S.speed/3.6:0):klimSpeed(S.power,eff);
-  FR.v=v;FR.x+=v*dt;FR.dist=FR.x;FR.t+=dt;
+  FR.v=v;FR.x+=v*dt*vlSpdMul();FR.dist=FR.x;FR.t+=dt;
   if(S.power>0){FR.sumP+=S.power*dt;FR.sumT+=dt;FR.maxP=Math.max(FR.maxP,S.power);FR.kj+=S.power*dt/1000}
   if(S.cad>0){FR.sumC+=S.cad*dt;FR.cT+=dt}
   if(S.hr){FR.sumH+=S.hr*dt;FR.hT+=dt;FR.maxH=Math.max(FR.maxH,S.hr)}
@@ -3388,8 +3407,10 @@ function frDraw(){
   const T=performance.now()/1000,th=frTheme();
   const s=Math.max(.7,Math.min(1.4,w/900));
   const bt=document.querySelector('.bottom');
-  const roadB=(bt?bt.getBoundingClientRect().top:h*.8)-10;
-  const roadH=Math.max(140,h*.18),roadTop=roadB-roadH,horizon=roadTop-h*.08;
+  let roadB,roadH,roadTop;
+  if(document.body.classList.contains('vl')){roadTop=h*.41;roadB=h*.64;roadH=roadB-roadTop}
+  else{roadB=(bt?bt.getBoundingClientRect().top:h*.8)-10;roadH=Math.max(140,h*.18);roadTop=roadB-roadH}
+  const horizon=roadTop-h*.08;
   const ppm=w/160,world=FR.x*ppm;
   g.clearRect(0,0,w,h);
   const sky=g.createLinearGradient(0,0,0,horizon);
