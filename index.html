@@ -2862,7 +2862,7 @@ async function onVlPick(){
       ONL.srvMatch=r.match_id;
       onlineJoin(r.code,true);
       return;
-    }catch(e){gmInfo('SERVER NIET BEREIKBAAR','Vluchten via de server lukt nu niet. We spelen via de host-versie.')}
+    }catch(e){gmInfo('SERVER NIET BEREIKBAAR','Vluchten via de server lukt nu niet ('+String((e&&e.message)||e).slice(0,160)+'). We spelen via de host-versie.')}
   }
   onlineHost();
 }
