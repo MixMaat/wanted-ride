@@ -2799,7 +2799,7 @@ async function onlineConnect(){
 }
 function onlineSend(event,payload){if(ONL.ch)ONL.ch.send({type:'broadcast',event,payload})}
 // ---- Server (Supabase Edge Function vluchten-action) ----
-const SRV={session:null};
+const SRV={session:null,offset:0};
 async function srvLogin(){
   if(SRV.session)return true;
   if(!await onlineConnect())return false;
@@ -2818,7 +2818,9 @@ async function srvCall(body){
     body:JSON.stringify(body)});
   const txt=await r.text();
   if(!r.ok)throw new Error(txt||('HTTP '+r.status));
-  return txt?JSON.parse(txt):{};
+  const out=txt?JSON.parse(txt):{};
+  if(out.server_now){const t=Date.parse(out.server_now);if(!isNaN(t))SRV.offset=t-Date.now()}
+  return out;
 }
 function srvFout(e){
   const m=String((e&&e.message)||e||'');
@@ -2887,7 +2889,8 @@ async function srvWaitStart(){
   throw new Error('timeout');
 }
 function srvStartPk(s){
-  return {at:Date.parse(s.start_at),policeMs:Date.parse(s.police_start),endMs:Date.parse(s.end_at),hostRole:ONL.vl.hostRole,min:ONL.vl.min};
+  const o=SRV.offset||0;
+  return {at:Date.parse(s.start_at)-o,policeMs:Date.parse(s.police_start)-o,endMs:Date.parse(s.end_at)-o,hostRole:ONL.vl.hostRole,min:ONL.vl.min};
 }
 function onlVlStart(){
   if(!ONL.host)return;
@@ -3108,7 +3111,7 @@ function vlTick(){
   if(!ONL.host)return;
   const crim=VL.role==='cri'?FR.x:rd;
   const pol=VL.role==='pol'?FR.x:rd;
-  if(crim!=null&&pol!=null&&now>=VL.policeStart&&pol>=crim)return vlEnd('BUSTED');
+  if(crim!=null&&pol!=null&&now>=VL.policeStart&&pol>0&&pol>crim)return vlEnd('BUSTED');
   if(now>=VL.endAt)vlEnd('GEVLUCHT');
 }
 function vlEnd(result){
